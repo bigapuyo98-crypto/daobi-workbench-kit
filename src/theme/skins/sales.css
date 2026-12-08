@@ -1,18 +1,60 @@
 /* 销售品牌皮肤参数（sales） */
 :root[data-wb-skin="sales"][theme-mode="light"] {
-  --wb-color-primary: #0f766e;
+  --wb-color-primary-1: #edf7f5;
+  --wb-color-primary-2: #cde8e4;
+  --wb-color-primary-3: #a6d4cf;
+  --wb-color-primary-4: #2b7a78;
+  --wb-color-primary-5: #246d6b;
+  --wb-color-primary-6: #1e6260;
+  --wb-color-primary-7: #185352;
+  --wb-color-primary-8: #164443;
+  --wb-color-primary-9: #133534;
+  --wb-color-primary-10: #0d2827;
+  --wb-color-primary: var(--wb-color-primary-4);
+  --wb-color-primary-hover: var(--wb-color-primary-5);
+  --wb-color-primary-active: var(--wb-color-primary-6);
+  --wb-color-primary-disabled: var(--wb-color-primary-3);
+  --wb-color-primary-light: var(--wb-color-primary-1);
+  --wb-color-primary-focus: var(--wb-color-primary-2);
   --wb-color-on-primary: #ffffff;
+
   --wb-surface-page: #f7f9fb;
   --wb-surface-panel: #ffffff;
-  --wb-text-primary: #0f172a;
-  --wb-border-default: #e2e8f0;
+  --wb-surface-sidebar: #ffffff;
+  --wb-surface-secondary: #f3f3f3;
+  --wb-text-primary: #1f2937;
+  --wb-text-secondary: #5b6777;
+  --wb-text-muted: #8a96a6;
+  --wb-border-default: #e6ecf2;
+  --wb-skin-font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
 }
 
 :root[data-wb-skin="sales"][theme-mode="dark"] {
-  --wb-color-primary: #2dd4bf;
+  --wb-color-primary-1: #203b39;
+  --wb-color-primary-2: #244b48;
+  --wb-color-primary-3: #2b6460;
+  --wb-color-primary-4: #80c7bf;
+  --wb-color-primary-5: #99d4cd;
+  --wb-color-primary-6: #b3e1dc;
+  --wb-color-primary-7: #ccece8;
+  --wb-color-primary-8: #dff4f1;
+  --wb-color-primary-9: #eef9f8;
+  --wb-color-primary-10: #f7fcfb;
+  --wb-color-primary: var(--wb-color-primary-4);
+  --wb-color-primary-hover: var(--wb-color-primary-5);
+  --wb-color-primary-active: var(--wb-color-primary-6);
+  --wb-color-primary-disabled: var(--wb-color-primary-3);
+  --wb-color-primary-light: var(--wb-color-primary-1);
+  --wb-color-primary-focus: var(--wb-color-primary-2);
   --wb-color-on-primary: #0f172a;
-  --wb-surface-page: #0f172a;
-  --wb-surface-panel: #1e293b;
-  --wb-text-primary: #f8fafc;
-  --wb-border-default: #334155;
+
+  --wb-surface-page: #181818;
+  --wb-surface-panel: #242424;
+  --wb-surface-sidebar: #242424;
+  --wb-surface-secondary: #2c2c2c;
+  --wb-text-primary: rgba(255, 255, 255, 0.9);
+  --wb-text-secondary: rgba(255, 255, 255, 0.74);
+  --wb-text-muted: rgba(255, 255, 255, 0.55);
+  --wb-border-default: #383838;
+  --wb-skin-font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", system-ui, sans-serif;
 }

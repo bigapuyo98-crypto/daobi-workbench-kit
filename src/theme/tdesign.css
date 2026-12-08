@@ -1,5 +1,36 @@
-/* 公共语义变量到 TDesign 的单向映射（S0 骨架，S1 补全色阶与交互态） */
+/* 公共语义变量到 TDesign 的单向映射 */
 :root[data-wb-skin][theme-mode="light"],
 :root[data-wb-skin][theme-mode="dark"] {
+  --brand-main: var(--wb-color-primary);
+  --td-brand-color-1: var(--wb-color-primary-1);
+  --td-brand-color-2: var(--wb-color-primary-2);
+  --td-brand-color-3: var(--wb-color-primary-3);
+  --td-brand-color-4: var(--wb-color-primary-4);
+  --td-brand-color-5: var(--wb-color-primary-5);
+  --td-brand-color-6: var(--wb-color-primary-6);
+  --td-brand-color-7: var(--wb-color-primary-7);
+  --td-brand-color-8: var(--wb-color-primary-8);
+  --td-brand-color-9: var(--wb-color-primary-9);
+  --td-brand-color-10: var(--wb-color-primary-10);
   --td-brand-color: var(--wb-color-primary);
+  --td-brand-color-hover: var(--wb-color-primary-hover);
+  --td-brand-color-active: var(--wb-color-primary-active);
+  --td-brand-color-disabled: var(--wb-color-primary-disabled);
+  --td-brand-color-light: var(--wb-color-primary-light);
+  --td-brand-color-focus: var(--wb-color-primary-focus);
+
+  --td-bg-color-page: var(--wb-surface-page);
+  --td-bg-color-container: var(--wb-surface-panel);
+  --td-bg-color-container-select: var(--wb-surface-panel);
+  --td-bg-color-sidebar: var(--wb-surface-sidebar);
+  --td-text-color-primary: var(--wb-text-primary);
+  --td-text-color-secondary: var(--wb-text-secondary);
+  --td-text-color-placeholder: var(--wb-text-muted);
+  --td-text-color-anti: var(--wb-color-on-primary);
+  --td-component-border: var(--wb-border-default);
+  --td-component-stroke: var(--wb-border-default);
+
+  --td-font-family: var(--wb-font-family);
+  --td-font-family-medium: var(--wb-font-family);
+  --td-font-family-mono: var(--wb-font-family-mono);
 }

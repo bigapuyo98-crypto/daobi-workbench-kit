@@ -1,18 +1,60 @@
 /* 教辅品牌皮肤参数（edu） */
 :root[data-wb-skin="edu"][theme-mode="light"] {
-  --wb-color-primary: #b42332;
-  --wb-color-on-primary: #ffffff;
-  --wb-surface-page: #eeeeee;
-  --wb-surface-panel: #ffffff;
-  --wb-text-primary: #1f2329;
-  --wb-border-default: #e5e7eb;
+  --wb-color-primary-1: #fff1f2;
+  --wb-color-primary-2: #ffe4e6;
+  --wb-color-primary-3: #fecdd3;
+  --wb-color-primary-4: #b42332;
+  --wb-color-primary-5: #9f1c2a;
+  --wb-color-primary-6: #881b27;
+  --wb-color-primary-7: #721c26;
+  --wb-color-primary-8: #5c1c24;
+  --wb-color-primary-9: #48191f;
+  --wb-color-primary-10: #35151a;
+  --wb-color-primary: oklch(57% 0.22 25);
+  --wb-color-primary-hover: oklch(51% 0.21 25);
+  --wb-color-primary-active: oklch(51% 0.21 25);
+  --wb-color-primary-disabled: #e6a4ac;
+  --wb-color-primary-light: oklch(97% 0.013 25);
+  --wb-color-primary-focus: oklch(97% 0.013 25);
+  --wb-color-on-primary: oklch(99.8% 0.001 25);
+
+  --wb-surface-page: oklch(99.3% 0.003 25);
+  --wb-surface-panel: oklch(99.8% 0.001 25);
+  --wb-surface-sidebar: oklch(99.8% 0.001 25);
+  --wb-surface-secondary: #f3f3f3;
+  --wb-text-primary: oklch(21% 0.026 260);
+  --wb-text-secondary: oklch(49% 0.023 260);
+  --wb-text-muted: oklch(49% 0.023 260);
+  --wb-border-default: oklch(92% 0.006 25);
+  --wb-skin-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }
 
 :root[data-wb-skin="edu"][theme-mode="dark"] {
-  --wb-color-primary: #ff8f9d;
-  --wb-color-on-primary: #181818;
-  --wb-surface-page: #181818;
-  --wb-surface-panel: #242424;
-  --wb-text-primary: #f3f4f6;
-  --wb-border-default: #333333;
+  --wb-color-primary-1: #351b22;
+  --wb-color-primary-2: #54232e;
+  --wb-color-primary-3: #792d3b;
+  --wb-color-primary-4: #ff8f9d;
+  --wb-color-primary-5: #ffabb6;
+  --wb-color-primary-6: #ffc4cb;
+  --wb-color-primary-7: #ffd8dd;
+  --wb-color-primary-8: #ffe5e8;
+  --wb-color-primary-9: #ffedef;
+  --wb-color-primary-10: #fff4f5;
+  --wb-color-primary: oklch(78% 0.11 25);
+  --wb-color-primary-hover: oklch(84% 0.11 25);
+  --wb-color-primary-active: oklch(84% 0.11 25);
+  --wb-color-primary-disabled: #792d3b;
+  --wb-color-primary-light: oklch(28% 0.035 25);
+  --wb-color-primary-focus: oklch(28% 0.035 25);
+  --wb-color-on-primary: oklch(20% 0.025 25);
+
+  --wb-surface-page: oklch(17% 0.014 25);
+  --wb-surface-panel: oklch(22% 0.016 25);
+  --wb-surface-sidebar: oklch(22% 0.016 25);
+  --wb-surface-secondary: #2c2c2c;
+  --wb-text-primary: oklch(95% 0.006 25);
+  --wb-text-secondary: oklch(77% 0.013 25);
+  --wb-text-muted: oklch(77% 0.013 25);
+  --wb-border-default: oklch(37% 0.02 25);
+  --wb-skin-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
 }

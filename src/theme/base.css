@@ -1,13 +1,36 @@
-/* @daobi/workbench-kit 公共基础令牌（S0 骨架，S1 补全完整令牌） */
+/* @daobi/workbench-kit 公共基础令牌 */
 :root {
   --wb-space-2: 8px;
   --wb-space-3: 12px;
+  --wb-space-4: 16px;
+  --wb-space-5: 20px;
+  --wb-space-empty-y: 56px;
+  --wb-space-empty-x: 20px;
+  --wb-space-empty-compact-y: 32px;
+  --wb-space-empty-compact-x: 16px;
+
+  --wb-radius-sm: 4px;
   --wb-radius-md: 8px;
+  --wb-radius-lg: 10px;
+  --wb-radius-xl: 18px;
+  --wb-radius-round: 999px;
+
   --wb-text-sm: 13px;
+  --wb-text-md: 14px;
+  --wb-text-lg: 16px;
+
   --wb-weight-body: 400;
   --wb-weight-card: 500;
   --wb-weight-title: 600;
+
   --wb-motion-fast: 150ms;
-  --wb-font-family: var(--wb-user-font-family, var(--wb-skin-font-family, system-ui, -apple-system, sans-serif));
-  --wb-font-family-mono: var(--wb-user-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+
+  --wb-font-family: var(
+    --wb-user-font-family,
+    var(--wb-skin-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif)
+  );
+  --wb-font-family-mono: var(
+    --wb-user-font-family-mono,
+    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace
+  );
 }
