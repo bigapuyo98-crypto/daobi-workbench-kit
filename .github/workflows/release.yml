@@ -38,7 +38,9 @@ jobs:
           fi
           raw_tgz="$(npm pack --silent)"
           final_tgz="daobi-workbench-kit-${version}.tgz"
-          mv "$raw_tgz" "$final_tgz"
+          if [ "$raw_tgz" != "$final_tgz" ]; then
+            mv "$raw_tgz" "$final_tgz"
+          fi
           sha512_b64="$(openssl dgst -sha512 -binary "$final_tgz" | openssl base64 -A)"
           sha512_hex="$(sha512sum "$final_tgz" | awk '{print $1}')"
           cat > "daobi-workbench-kit-${version}.manifest.json" <<EOF
