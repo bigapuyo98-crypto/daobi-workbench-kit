@@ -1,0 +1,18 @@
+/* 教辅品牌皮肤参数（edu） */
+:root[data-wb-skin="edu"][theme-mode="light"] {
+  --wb-color-primary: #b42332;
+  --wb-color-on-primary: #ffffff;
+  --wb-surface-page: #eeeeee;
+  --wb-surface-panel: #ffffff;
+  --wb-text-primary: #1f2329;
+  --wb-border-default: #e5e7eb;
+}
+
+:root[data-wb-skin="edu"][theme-mode="dark"] {
+  --wb-color-primary: #ff8f9d;
+  --wb-color-on-primary: #181818;
+  --wb-surface-page: #181818;
+  --wb-surface-panel: #242424;
+  --wb-text-primary: #f3f4f6;
+  --wb-border-default: #333333;
+}

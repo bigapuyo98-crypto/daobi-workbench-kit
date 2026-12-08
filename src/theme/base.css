@@ -1,0 +1,13 @@
+/* @daobi/workbench-kit 公共基础令牌（S0 骨架，S1 补全完整令牌） */
+:root {
+  --wb-space-2: 8px;
+  --wb-space-3: 12px;
+  --wb-radius-md: 8px;
+  --wb-text-sm: 13px;
+  --wb-weight-body: 400;
+  --wb-weight-card: 500;
+  --wb-weight-title: 600;
+  --wb-motion-fast: 150ms;
+  --wb-font-family: var(--wb-user-font-family, var(--wb-skin-font-family, system-ui, -apple-system, sans-serif));
+  --wb-font-family-mono: var(--wb-user-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+}

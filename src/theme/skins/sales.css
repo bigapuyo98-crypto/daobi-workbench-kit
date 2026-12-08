@@ -1,0 +1,18 @@
+/* 销售品牌皮肤参数（sales） */
+:root[data-wb-skin="sales"][theme-mode="light"] {
+  --wb-color-primary: #0f766e;
+  --wb-color-on-primary: #ffffff;
+  --wb-surface-page: #f7f9fb;
+  --wb-surface-panel: #ffffff;
+  --wb-text-primary: #0f172a;
+  --wb-border-default: #e2e8f0;
+}
+
+:root[data-wb-skin="sales"][theme-mode="dark"] {
+  --wb-color-primary: #2dd4bf;
+  --wb-color-on-primary: #0f172a;
+  --wb-surface-page: #0f172a;
+  --wb-surface-panel: #1e293b;
+  --wb-text-primary: #f8fafc;
+  --wb-border-default: #334155;
+}

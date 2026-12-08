@@ -1,0 +1,64 @@
+name: Release Tarball
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Refuse overwriting existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            echo "Release ${GITHUB_REF_NAME} already exists; refusing to overwrite."
+            exit 1
+          fi
+      - run: npm ci
+      - run: npm test
+      - run: npm run type-check
+      - run: npm run build
+      - name: Pack immutable tarball and sha512 manifest
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "Tag ${GITHUB_REF_NAME} does not match package.json version v${version}"
+            exit 1
+          fi
+          raw_tgz="$(npm pack --silent)"
+          final_tgz="daobi-workbench-kit-${version}.tgz"
+          mv "$raw_tgz" "$final_tgz"
+          sha512_b64="$(openssl dgst -sha512 -binary "$final_tgz" | openssl base64 -A)"
+          sha512_hex="$(sha512sum "$final_tgz" | awk '{print $1}')"
+          cat > "daobi-workbench-kit-${version}.manifest.json" <<EOF
+          {
+            "packageName": "@daobi/workbench-kit",
+            "packageVersion": "${version}",
+            "sourceCommit": "${GITHUB_SHA}",
+            "tarball": "${final_tgz}",
+            "integrity": "sha512-${sha512_b64}",
+            "sha512Hex": "${sha512_hex}"
+          }
+          EOF
+          echo "FINAL_TGZ=${final_tgz}" >> "$GITHUB_ENV"
+          echo "MANIFEST_FILE=daobi-workbench-kit-${version}.manifest.json" >> "$GITHUB_ENV"
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            "${FINAL_TGZ}" \
+            "${MANIFEST_FILE}" \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "Immutable @daobi/workbench-kit release built from ${GITHUB_SHA}."

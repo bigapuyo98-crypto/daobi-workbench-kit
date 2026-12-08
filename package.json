@@ -1,0 +1,48 @@
+{
+  "name": "@daobi/workbench-kit",
+  "version": "0.1.0-alpha.0",
+  "description": "Shared UI skins and zero-business-dependency primitives for WeKnora-EDU and SalesDeck",
+  "type": "module",
+  "private": false,
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./theme/base.css": "./dist/theme/base.css",
+    "./theme/skins/edu.css": "./dist/theme/skins/edu.css",
+    "./theme/skins/sales.css": "./dist/theme/skins/sales.css",
+    "./theme/tdesign.css": "./dist/theme/tdesign.css",
+    "./theme/legacy.css": "./dist/theme/legacy.css",
+    "./style.css": "./dist/style.css"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build:js": "vite build",
+    "build:types": "vue-tsc -p tsconfig.build.json",
+    "build:theme": "node scripts/copy-theme.mjs",
+    "build": "npm run build:js && npm run build:types && npm run build:theme",
+    "type-check": "vue-tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.42",
+    "tdesign-vue-next": "^1.19.2"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.6",
+    "tdesign-vue-next": "1.19.2",
+    "typescript": "6.0.3",
+    "vite": "7.3.7",
+    "vue": "3.5.44",
+    "vue-tsc": "3.2.8"
+  }
+}

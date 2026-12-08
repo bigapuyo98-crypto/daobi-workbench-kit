@@ -1,0 +1,5 @@
+/* 公共语义变量到 TDesign 的单向映射（S0 骨架，S1 补全色阶与交互态） */
+:root[data-wb-skin][theme-mode="light"],
+:root[data-wb-skin][theme-mode="dark"] {
+  --td-brand-color: var(--wb-color-primary);
+}

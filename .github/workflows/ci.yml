@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run type-check
+      - run: npm run build
+      - name: Pack and verify tarball contents
+        run: |
+          tgz="$(npm pack --silent)"
+          tar -tzf "$tgz" | grep -q '^package/dist/index\.js$'
+          tar -tzf "$tgz" | grep -q '^package/dist/index\.d\.ts$'
+          tar -tzf "$tgz" | grep -q '^package/dist/theme/base\.css$'
+          tar -tzf "$tgz" | grep -q '^package/dist/theme/skins/edu\.css$'
+          tar -tzf "$tgz" | grep -q '^package/dist/theme/skins/sales\.css$'
+          tar -tzf "$tgz" | grep -q '^package/dist/theme/tdesign\.css$'
+          tar -tzf "$tgz" | grep -q '^package/dist/theme/legacy\.css$'
+          tar -tzf "$tgz" | grep -q '^package/dist/style\.css$'
