@@ -17,6 +17,7 @@
   --wb-color-primary-light: var(--wb-color-primary-1);
   --wb-color-primary-focus: var(--wb-color-primary-2);
   --wb-color-on-primary: #ffffff;
+  --wb-color-danger: #e34d59;
 
   --wb-surface-page: #f7f9fb;
   --wb-surface-panel: #ffffff;
@@ -47,6 +48,7 @@
   --wb-color-primary-light: var(--wb-color-primary-1);
   --wb-color-primary-focus: var(--wb-color-primary-2);
   --wb-color-on-primary: #0f172a;
+  --wb-color-danger: #c64751;
 
   --wb-surface-page: #181818;
   --wb-surface-panel: #242424;

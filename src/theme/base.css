@@ -15,6 +15,7 @@
   --wb-radius-xl: 18px;
   --wb-radius-round: 999px;
 
+  --wb-text-xs: 12px;
   --wb-text-sm: 13px;
   --wb-text-md: 14px;
   --wb-text-lg: 16px;
@@ -24,6 +25,7 @@
   --wb-weight-title: 600;
 
   --wb-motion-fast: 150ms;
+  --wb-motion-slow: 300ms;
 
   --wb-font-family: var(
     --wb-user-font-family,

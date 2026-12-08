@@ -130,6 +130,31 @@ test('分皮肤守卫：sales 皮肤禁止教辅红色或旧绿色', () => {
   assert.doesNotMatch(salesSkin, /#(?:b42332|07c05f)\b/i, 'sales.css 不得包含 #b42332 或 #07c05f')
 })
 
+test('样式解耦守卫：全包禁止右值引用旧前缀变量，组件与原语禁止引用 --td-* 或声明旧前缀变量', () => {
+  const allStyleFiles = walk(SRC_ROOT).filter((f) => /\.(css|less|vue)$/.test(f))
+  for (const file of allStyleFiles) {
+    const rel = relative(ROOT, file)
+    const text = readFileSync(file, 'utf8')
+    assert.doesNotMatch(
+      text,
+      /var\(\s*--(?:sd|kh|app)-/,
+      `${rel} 禁止右值引用应用旧变量 (--sd-*/--kh-*/--app-*)`,
+    )
+    if (rel.startsWith('src/components/') || rel.startsWith('src/primitives/')) {
+      assert.doesNotMatch(
+        text,
+        /var\(\s*--td-/,
+        `${rel} 禁止组件/原语绕过 --wb-* 直接引用 --td-*`,
+      )
+      assert.doesNotMatch(
+        text,
+        /--(?:sd|kh|app)-[\w-]+\s*:/,
+        `${rel} 禁止组件/原语声明应用旧变量`,
+      )
+    }
+  }
+})
+
 test('主题变量契约：--wb-* 单向解析且全图无环，反向引用反例必须被拦截', () => {
   const cssFiles = walk(join(SRC_ROOT, 'theme')).filter((f) => f.endsWith('.css'))
   const texts = cssFiles.map((f) => readFileSync(f, 'utf8'))

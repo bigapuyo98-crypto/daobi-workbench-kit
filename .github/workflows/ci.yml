@@ -15,14 +15,20 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
       - run: npm run type-check
       - run: npm run build
+      - run: npm test
       - name: Pack and verify tarball contents
         run: |
           tgz="$(npm pack --silent)"
           tar -tzf "$tgz" | grep -q '^package/dist/index\.js$'
           tar -tzf "$tgz" | grep -q '^package/dist/index\.d\.ts$'
+          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/materialFiles\.d\.ts$'
+          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/collectDroppedFiles\.d\.ts$'
+          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/useMaterialUploadQueue\.d\.ts$'
+          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/MaterialUploader\.vue\.d\.ts$'
+          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/MaterialUploadList\.vue\.d\.ts$'
+          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/ProgressRing\.vue\.d\.ts$'
           tar -tzf "$tgz" | grep -q '^package/dist/theme/base\.css$'
           tar -tzf "$tgz" | grep -q '^package/dist/theme/skins/edu\.css$'
           tar -tzf "$tgz" | grep -q '^package/dist/theme/skins/sales\.css$'

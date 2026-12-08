@@ -17,6 +17,7 @@
   --wb-color-primary-light: oklch(97% 0.013 25);
   --wb-color-primary-focus: oklch(97% 0.013 25);
   --wb-color-on-primary: oklch(99.8% 0.001 25);
+  --wb-color-danger: #e34d59;
 
   --wb-surface-page: oklch(99.3% 0.003 25);
   --wb-surface-panel: oklch(99.8% 0.001 25);
@@ -47,6 +48,7 @@
   --wb-color-primary-light: oklch(28% 0.035 25);
   --wb-color-primary-focus: oklch(28% 0.035 25);
   --wb-color-on-primary: oklch(20% 0.025 25);
+  --wb-color-danger: #c64751;
 
   --wb-surface-page: oklch(17% 0.014 25);
   --wb-surface-panel: oklch(22% 0.016 25);

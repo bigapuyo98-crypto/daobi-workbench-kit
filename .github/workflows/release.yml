@@ -26,9 +26,9 @@ jobs:
             exit 1
           fi
       - run: npm ci
-      - run: npm test
       - run: npm run type-check
       - run: npm run build
+      - run: npm test
       - name: Pack immutable tarball and sha512 manifest
         run: |
           version="$(node -p "require('./package.json').version")"
