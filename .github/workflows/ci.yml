@@ -5,11 +5,16 @@ on:
     branches: [dev, main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -19,19 +24,29 @@ jobs:
       - run: npm run build
       - run: npm test
       - name: Pack and verify tarball contents
-        run: |
-          tgz="$(npm pack --silent)"
-          tar -tzf "$tgz" | grep -q '^package/dist/index\.js$'
-          tar -tzf "$tgz" | grep -q '^package/dist/index\.d\.ts$'
-          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/materialFiles\.d\.ts$'
-          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/collectDroppedFiles\.d\.ts$'
-          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/useMaterialUploadQueue\.d\.ts$'
-          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/MaterialUploader\.vue\.d\.ts$'
-          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/MaterialUploadList\.vue\.d\.ts$'
-          tar -tzf "$tgz" | grep -q '^package/dist/primitives/upload/ProgressRing\.vue\.d\.ts$'
-          tar -tzf "$tgz" | grep -q '^package/dist/theme/base\.css$'
-          tar -tzf "$tgz" | grep -q '^package/dist/theme/skins/edu\.css$'
-          tar -tzf "$tgz" | grep -q '^package/dist/theme/skins/sales\.css$'
-          tar -tzf "$tgz" | grep -q '^package/dist/theme/tdesign\.css$'
-          tar -tzf "$tgz" | grep -q '^package/dist/theme/legacy\.css$'
-          tar -tzf "$tgz" | grep -q '^package/dist/style\.css$'
+        run: node scripts/pack-release.mjs "$RUNNER_TEMP/workbench-kit" "$GITHUB_SHA"
+      - name: Upload candidate assets
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@v4
+        with:
+          name: workbench-kit-candidate
+          path: ${{ runner.temp }}/workbench-kit/
+          if-no-files-found: error
+
+  attest:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: workbench-kit-candidate
+          path: ${{ runner.temp }}/workbench-kit
+      - name: Attest candidate assets
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
+        with:
+          subject-path: ${{ runner.temp }}/workbench-kit/*

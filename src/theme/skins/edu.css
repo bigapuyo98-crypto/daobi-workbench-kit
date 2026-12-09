@@ -1,4 +1,21 @@
 /* 教辅品牌皮肤参数（edu） */
+:root[data-wb-skin="edu"] {
+  --wb-radius-card: var(--wb-radius-xl);
+
+  /* 写真背景和玻璃卡片在两种模式下沿用同一组前景和底色。 */
+  --wb-login-paper: oklch(28% 0.06 25);
+  --wb-login-surface: oklch(99% 0.003 25);
+  --wb-login-ink: oklch(23% 0.015 25);
+  --wb-login-muted: oklch(42% 0.015 25);
+  --wb-login-rule: oklch(90% 0.008 25);
+  --wb-login-input-rule: var(--wb-login-rule);
+  --wb-login-accent: oklch(57% 0.22 25);
+  --wb-login-accent-hover: oklch(51% 0.21 25);
+  --wb-login-accent-ink: oklch(99.8% 0.001 25);
+  --wb-login-focus: oklch(39% 0.15 25);
+  --wb-login-font-display: "Songti SC", "STSong", "Noto Serif CJK SC", serif;
+}
+
 :root[data-wb-skin="edu"][theme-mode="light"] {
   --wb-color-primary-1: #fff1f2;
   --wb-color-primary-2: #ffe4e6;
@@ -17,6 +34,8 @@
   --wb-color-primary-light: oklch(97% 0.013 25);
   --wb-color-primary-focus: oklch(97% 0.013 25);
   --wb-color-on-primary: oklch(99.8% 0.001 25);
+  --wb-color-on-primary-strong: #fff8f9;
+  --wb-color-focus-ring: oklch(43% 0.14 25);
   --wb-color-danger: #e34d59;
 
   --wb-surface-page: oklch(99.3% 0.003 25);
@@ -27,7 +46,10 @@
   --wb-text-secondary: oklch(49% 0.023 260);
   --wb-text-muted: oklch(49% 0.023 260);
   --wb-border-default: oklch(92% 0.006 25);
+  --wb-shadow-card: 0 12px 40px oklch(49% 0.07 25 / .055);
   --wb-skin-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --wb-login-soft: oklch(95% 0.014 25);
+  --wb-login-error: oklch(47% 0.18 25);
 }
 
 :root[data-wb-skin="edu"][theme-mode="dark"] {
@@ -48,6 +70,8 @@
   --wb-color-primary-light: oklch(28% 0.035 25);
   --wb-color-primary-focus: oklch(28% 0.035 25);
   --wb-color-on-primary: oklch(20% 0.025 25);
+  --wb-color-on-primary-strong: #35151a;
+  --wb-color-focus-ring: oklch(85% 0.11 25);
   --wb-color-danger: #c64751;
 
   --wb-surface-page: oklch(17% 0.014 25);
@@ -58,5 +82,8 @@
   --wb-text-secondary: oklch(77% 0.013 25);
   --wb-text-muted: oklch(77% 0.013 25);
   --wb-border-default: oklch(37% 0.02 25);
+  --wb-shadow-card: none;
   --wb-skin-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --wb-login-soft: oklch(25% 0.023 25);
+  --wb-login-error: oklch(79% 0.1 25);
 }

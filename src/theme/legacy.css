@@ -3,4 +3,51 @@
 :root[data-wb-skin][theme-mode="dark"] {
   --app-font-family: var(--wb-font-family);
   --app-font-family-mono: var(--wb-font-family-mono);
+
+  --kh-ui-paper: var(--wb-surface-page);
+  --kh-ui-surface: var(--wb-surface-panel);
+  --kh-ui-ink: var(--wb-text-primary);
+  --kh-ui-muted: var(--wb-text-secondary);
+  --kh-ui-rule: var(--wb-border-default);
+  --kh-ui-accent: var(--wb-color-primary);
+  --kh-ui-accent-hover: var(--wb-color-primary-hover);
+  --kh-ui-accent-ink: var(--wb-color-on-primary);
+  --kh-ui-soft: var(--wb-color-primary-light);
+  --kh-ui-focus: var(--wb-color-focus-ring);
+  --kh-ui-shadow: var(--wb-shadow-card);
+  --kh-ui-radius: var(--wb-radius-card);
+  --kh-ui-control-radius: var(--wb-radius-lg);
+
+  --kh-color-paper: var(--wb-login-paper);
+  --kh-color-surface: var(--wb-login-surface);
+  --kh-color-soft: var(--wb-login-soft);
+  --kh-color-ink: var(--wb-login-ink);
+  --kh-color-muted: var(--wb-login-muted);
+  --kh-color-rule: var(--wb-login-rule);
+  --kh-color-input-rule: var(--wb-login-input-rule);
+  --kh-color-accent: var(--wb-login-accent);
+  --kh-color-accent-hover: var(--wb-login-accent-hover);
+  --kh-color-accent-ink: var(--wb-login-accent-ink);
+  --kh-color-focus: var(--wb-login-focus);
+  --kh-color-error: var(--wb-login-error);
+  --kh-font-body: var(--wb-font-family);
+  --kh-font-display: var(--wb-login-font-display);
+}
+
+:root[data-wb-skin="sales"][theme-mode="light"],
+:root[data-wb-skin="sales"][theme-mode="dark"] {
+  --sd-surface-page: var(--wb-surface-page);
+  --sd-surface-card: var(--wb-surface-panel);
+  --sd-border-subtle: var(--wb-border-default);
+  --sd-shadow-card: var(--wb-shadow-card);
+  --sd-accent: var(--wb-color-primary);
+  --sd-accent-blue: var(--wb-color-accent-info);
+  --sd-tint-mint: var(--wb-color-primary-light);
+  --sd-tint-sky: var(--wb-surface-tint-sky);
+  --sd-tint-apricot: var(--wb-surface-tint-apricot);
+  --sd-tint-slate: var(--wb-surface-tint-slate);
+  --sd-text-primary: var(--wb-text-primary);
+  --sd-text-secondary: var(--wb-text-secondary);
+  --sd-text-muted: var(--wb-text-muted);
+  --sd-font-family: var(--wb-font-family);
 }

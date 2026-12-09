@@ -170,3 +170,67 @@ test('主题变量契约：--wb-* 单向解析且全图无环，反向引用反�
   ])
   assert.ok(badCycle.some((msg) => msg.includes('CSS 变量成环')), '变量成环反例未触发拦截')
 })
+
+const themeCss = (file) => readFileSync(join(SRC_ROOT, 'theme', file), 'utf8')
+
+function skinTokens(skin, mode) {
+  const selectorPrefix = ':root[data-wb-skin'
+  const skinSelector = `${selectorPrefix}="${skin}"]`
+  const modeSelector = `[theme-mode="${mode}"]`
+  const selectors = new Set([':root', skinSelector, skinSelector + modeSelector, selectorPrefix + ']' + modeSelector])
+  const tokens = new Map()
+  for (const file of ['base.css', `skins/${skin}.css`, 'legacy.css']) {
+    const css = themeCss(file).replace(/\/\*[\s\S]*?\*\//g, '')
+    for (const [, selectorList, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!selectorList.split(',').some((selector) => selectors.has(selector.trim()))) continue
+      for (const [, name, value] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+        tokens.set(name, value.trim())
+      }
+    }
+  }
+  return tokens
+}
+
+function computedToken(tokens, name) {
+  const value = tokens.get(name)
+  assert.notEqual(value, undefined, `未定义主题变量 ${name}`)
+  return value.replace(/var\(\s*(--[\w-]+)\s*\)/g, (_, dependency) => computedToken(tokens, dependency))
+}
+
+test('迁移的工作台与登录旧令牌只直接读取共享令牌', () => {
+  const legacy = themeCss('legacy.css')
+  for (const [, name, value] of legacy.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+    assert.match(value.trim(), /^var\(--wb-[\w-]+\)$/, name)
+  }
+  for (const skin of ['edu', 'sales']) {
+    for (const mode of ['light', 'dark']) {
+      const tokens = skinTokens(skin, mode)
+      tokens.set('--wb-surface-page', '#123456')
+      assert.equal(computedToken(tokens, '--kh-ui-paper'), '#123456', `${skin}/${mode}`)
+      if (skin === 'sales') assert.equal(computedToken(tokens, '--sd-surface-page'), '#123456')
+      tokens.set('--wb-login-accent', '#123456')
+      assert.equal(computedToken(tokens, '--kh-color-accent'), '#123456', `${skin}/${mode}`)
+      assert.notEqual(computedToken(tokens, '--kh-ui-accent'), '#123456', `${skin}/${mode}`)
+    }
+  }
+})
+
+test('保留两端卡片、焦点和教辅写真登录的明暗差异', () => {
+  for (const [mode, eduFocus, eduError, salesAccent] of [
+    ['light', 'oklch(43% 0.14 25)', 'oklch(47% 0.18 25)', '#2b7a78'],
+    ['dark', 'oklch(85% 0.11 25)', 'oklch(79% 0.1 25)', '#80c7bf'],
+  ]) {
+    const edu = skinTokens('edu', mode)
+    const sales = skinTokens('sales', mode)
+    assert.equal(computedToken(edu, '--kh-ui-radius'), '18px')
+    assert.equal(computedToken(sales, '--kh-ui-radius'), '12px')
+    assert.equal(computedToken(edu, '--kh-ui-focus'), eduFocus)
+    assert.equal(computedToken(sales, '--kh-ui-focus'), salesAccent)
+    assert.equal(computedToken(edu, '--kh-color-paper'), 'oklch(28% 0.06 25)')
+    assert.equal(computedToken(edu, '--kh-color-ink'), 'oklch(23% 0.015 25)')
+    assert.equal(computedToken(edu, '--kh-color-accent'), 'oklch(57% 0.22 25)')
+    assert.equal(computedToken(edu, '--kh-color-error'), eduError)
+    assert.equal(computedToken(sales, '--kh-color-accent'), salesAccent)
+    assert.equal(sales.get('--sd-font-family'), 'var(--wb-font-family)')
+  }
+})
