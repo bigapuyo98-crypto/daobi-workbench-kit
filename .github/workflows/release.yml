@@ -8,10 +8,11 @@ on:
 concurrency: release-${{ github.ref }}
 
 jobs:
-  build:
+  attest:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      actions: read
       id-token: write
       attestations: write
     steps:
@@ -24,16 +25,26 @@ jobs:
           version="$(node -p "require('./package.json').version")"
           test "$GITHUB_REF" = "refs/tags/v$version"
           test "$(git rev-parse --verify "$GITHUB_REF^{commit}")" = "$GITHUB_SHA"
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - run: npm run type-check
-      - run: npm run build
-      - run: npm test
-      - name: Pack and verify release assets
-        run: node scripts/pack-release.mjs "$RUNNER_TEMP/workbench-kit" "$GITHUB_SHA"
+      - name: Download and verify the signed CI candidate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id="$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ci.yml \
+            --branch dev --event push --commit "$GITHUB_SHA" --status success \
+            --limit 2 --json databaseId --jq '.[].databaseId')"
+          if [[ ! "$run_id" =~ ^[0-9]+$ ]]; then
+            echo "该提交必须有且仅有一次成功的 dev CI 运行。"
+            exit 1
+          fi
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" \
+            --name workbench-kit-candidate --dir "$RUNNER_TEMP/workbench-kit"
+          assets=("$RUNNER_TEMP/workbench-kit/daobi-workbench-kit-${GITHUB_REF_NAME#v}".{tgz,manifest.json})
+          for asset in "${assets[@]}"; do
+            gh attestation verify "$asset" --repo "$GITHUB_REPOSITORY" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" \
+              --source-digest "$GITHUB_SHA" --source-ref refs/heads/dev
+          done
       - name: Attest release assets
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4
         with:
@@ -45,7 +56,7 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: build
+    needs: attest
     runs-on: ubuntu-latest
     permissions:
       contents: write
