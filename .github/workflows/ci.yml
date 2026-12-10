@@ -27,7 +27,6 @@ jobs:
           browser_tests="$RUNNER_TEMP/workbench-kit-browser-tests"
           npm install --prefix "$browser_tests" --no-audit --no-fund playwright-core@1.56.1
           playwright="$browser_tests/node_modules/playwright-core"
-          node "$playwright/cli.js" install --with-deps chrome
           chromium="$(command -v google-chrome)"
           test -x "$chromium"
           test -f "$playwright/index.mjs"
