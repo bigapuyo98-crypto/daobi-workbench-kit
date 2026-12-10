@@ -30,3 +30,5 @@ export {
 export { default as MaterialUploadList } from './primitives/upload/MaterialUploadList.vue'
 export { default as MaterialUploader, type MaterialUploaderExpose } from './primitives/upload/MaterialUploader.vue'
 export { default as ProgressRing } from './primitives/upload/ProgressRing.vue'
+
+export { default as DocumentCardImage } from './primitives/media/DocumentCardImage.vue'

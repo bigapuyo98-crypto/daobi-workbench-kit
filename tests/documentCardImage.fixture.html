@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>KIT 文档卡图片验证</title>
+<style>
+  body { font: 16px system-ui, sans-serif; margin: 32px; }
+  #scroller { height: 240px; width: 540px; overflow: auto; border: 1px solid #9daaa4; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .card { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px; }
+  .card > span { width: 26px; height: 31px; flex: 0 0 26px; }
+  .file-icon { display: block; width: 100%; height: 100%; background: #dde5e2; }
+</style>
+<button id="complete">完成原图读取</button>
+<button id="leave-scope">切换访问范围</button>
+<div id="app"></div>
+<script type="module">
+  import { createApp, h } from 'vue'
+  import { DocumentCardImage } from '/src/index.ts'
+
+  const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPwm9AKAAKTAWRp+9zZAAAAAElFTkSuQmCC'), char => char.charCodeAt(0))
+  const original = new Blob([png], { type: 'image/png' })
+  const scope = new AbortController()
+  const primary = Promise.withResolvers()
+  window.requests = []
+  function read(id, signal) {
+    window.requests.push(id)
+    if (id === 'primary') return primary.promise
+    if (id === 'broken') return Promise.resolve(new Blob(['bad PNG'], { type: 'image/png' }))
+    if (id === 'offline') return Promise.reject(new Error('服务不可用'))
+    if (id === 'inflight') {
+      return new Promise((_, reject) => signal.addEventListener('abort', () => {
+        window.canceled = true
+        reject(signal.reason)
+      }, { once: true }))
+    }
+    return Promise.resolve(original)
+  }
+
+  const card = (id, fileName, label = id) => h('div', { class: 'card', id: label }, [
+    h(DocumentCardImage, { documentId: id, fileName, accessScope: scope.signal, read }, {
+      default: () => h('i', { class: 'file-icon', 'aria-label': '文件图标' }),
+    }),
+    fileName,
+  ])
+  createApp({
+    render: () => h('div', { id: 'scroller' }, [
+      h('div', { class: 'cards' }, [
+        card('primary', '原图.PNG'), card('primary', '原图副本.PNG', 'duplicate'),
+        card('broken', '无法解码.png'), card('offline', '请求失败.JPG'),
+        card('pdf', '资料.pdf'), card('svg', '上传.SVG'),
+        card('inflight', '在途.GIF'),
+      ]),
+      h('div', { style: 'margin-top: 190px' }, [card('near', '预加载.bmp')]),
+      h('div', { style: 'margin-top: 540px' }, [card('far', '较远.webp')]),
+    ]),
+  }).mount('#app')
+  document.querySelector('#complete').onclick = () => primary.resolve(original)
+  document.querySelector('#leave-scope').onclick = () => scope.abort()
+</script>
