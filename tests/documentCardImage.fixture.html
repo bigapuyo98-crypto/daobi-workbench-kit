@@ -4,6 +4,8 @@
 <title>KIT 文档卡图片验证</title>
 <style>
   body { font: 16px system-ui, sans-serif; margin: 32px; }
+  #app.viewport-edge { position: fixed; bottom: 0; left: 32px; height: 242px; display: flex; flex-direction: column; overflow: hidden; }
+  .viewport-edge #scroller { position: relative; flex: 1; min-height: 0; height: auto; overflow-x: hidden; }
   #scroller { height: 240px; width: 540px; overflow: auto; border: 1px solid #9daaa4; }
   .cards { display: grid; grid-template-columns: repeat(3, 1fr); }
   .card { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 8px; }
@@ -19,6 +21,9 @@
 
   const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPwm9AKAAKTAWRp+9zZAAAAAElFTkSuQmCC'), char => char.charCodeAt(0))
   const original = new Blob([png], { type: 'image/png' })
+  const app = document.querySelector('#app')
+  const viewportEdge = new URLSearchParams(location.search).has('viewport-edge')
+  if (viewportEdge) app.classList.add('viewport-edge')
   const scope = new AbortController()
   const primary = Promise.withResolvers()
   window.requests = []
@@ -51,9 +56,10 @@
         card('inflight', '在途.GIF'),
       ]),
       h('div', { style: 'margin-top: 190px' }, [card('near', '预加载.bmp')]),
+      viewportEdge ? h('div', { style: 'margin-top: 30px' }, [card('outside', '预加载边界外.png')]) : null,
       h('div', { style: 'margin-top: 540px' }, [card('far', '较远.webp')]),
     ]),
-  }).mount('#app')
+  }).mount(app)
   document.querySelector('#complete').onclick = () => primary.resolve(original)
   document.querySelector('#leave-scope').onclick = () => scope.abort()
 </script>

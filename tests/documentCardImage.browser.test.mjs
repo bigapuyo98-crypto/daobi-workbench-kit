@@ -11,7 +11,7 @@ const inCI = Boolean(process.env.CI) && process.env.CI !== 'false'
 
 test('桌面滚动按需取图，错误保留占位，解除范围时释放共享 URL', {
   skip: !inCI && (!executablePath || !playwright), timeout: 40_000,
-}, async () => {
+}, async t => {
   assert.ok(executablePath && playwright, 'CI 必须设置 WEKNORA_TEST_CHROMIUM 和 WEKNORA_TEST_PLAYWRIGHT')
   const { chromium } = await import(pathToFileURL(playwright).href)
   const root = fileURLToPath(new URL('..', import.meta.url))
@@ -53,6 +53,25 @@ test('桌面滚动按需取图，错误保留占位，解除范围时释放共�
     await page.locator('#far .file-icon').waitFor()
     assert.equal(await page.evaluate(url => fetch(url).then(() => true, () => false), farUrl), false)
     assert.equal(await page.locator('img').count(), 0)
+
+    await t.test('滚动容器贴底时预取视口下方 160px 内的图片', async () => {
+      await page.goto(url + '/tests/documentCardImage.fixture.html?viewport-edge')
+      const geometry = await page.locator('#near .wb-document-card-image').evaluate(target => {
+        const scroller = document.querySelector('#scroller')
+        const { top, bottom } = target.getBoundingClientRect()
+        const outside = document.querySelector('#outside .wb-document-card-image')
+        return {
+          top, bottom, outsideTop: outside.getBoundingClientRect().top, viewportBottom: innerHeight,
+          scrollerBottom: scroller.getBoundingClientRect().bottom, scrollTop: scroller.scrollTop,
+        }
+      })
+      assert.equal(geometry.scrollerBottom, geometry.viewportBottom)
+      assert.equal(geometry.scrollTop, 0)
+      assert.ok(geometry.top > geometry.viewportBottom && geometry.bottom <= geometry.viewportBottom + 160)
+      assert.ok(geometry.outsideTop > geometry.viewportBottom + 160 && geometry.outsideTop < geometry.viewportBottom + 180)
+      assert.equal(await page.locator('#near img').evaluate(async img => { await img.decode(); return img.naturalWidth }), 1)
+      assert.deepEqual(await page.evaluate(() => window.requests.toSorted()), ['broken', 'inflight', 'near', 'offline', 'primary'])
+    })
   } finally {
     await browser?.close()
     await server?.close()
