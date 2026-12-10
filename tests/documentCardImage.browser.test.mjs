@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, rmdir } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -7,10 +7,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createServer } from 'vite'
 
 const { WEKNORA_TEST_CHROMIUM: executablePath, WEKNORA_TEST_PLAYWRIGHT: playwright } = process.env
+const inCI = Boolean(process.env.CI) && process.env.CI !== 'false'
 
 test('桌面滚动按需取图，错误保留占位，解除范围时释放共享 URL', {
-  skip: !executablePath || !playwright, timeout: 40_000,
+  skip: !inCI && (!executablePath || !playwright), timeout: 40_000,
 }, async () => {
+  assert.ok(executablePath && playwright, 'CI 必须设置 WEKNORA_TEST_CHROMIUM 和 WEKNORA_TEST_PLAYWRIGHT')
   const { chromium } = await import(pathToFileURL(playwright).href)
   const root = fileURLToPath(new URL('..', import.meta.url))
   const cacheDir = await mkdtemp(join(tmpdir(), 'kit-document-card-vite-'))
@@ -54,6 +56,6 @@ test('桌面滚动按需取图，错误保留占位，解除范围时释放共�
   } finally {
     await browser?.close()
     await server?.close()
-    await rmdir(cacheDir)
+    await rm(cacheDir, { recursive: true })
   }
 })

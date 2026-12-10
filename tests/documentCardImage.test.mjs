@@ -154,6 +154,64 @@ test('读取失败保留文件图标且让下一张继续，不能解码的 Blob
   assert.equal(displayed.size, 0)
 })
 
+for (const [failure, failRead] of [
+  ['读取失败', request => request.reject(new Error('preview unavailable'))],
+  ['空 Blob', request => request.resolve(new Blob())],
+  ['解码失败', request => request.resolve(raster)],
+]) {
+  test(`${failure}后首卡保持占位，新卡可重试同一文档`, async t => {
+    const { requests, displayed, show } = previewRequests(t)
+    const first = show('same', 'first')
+    failRead(requests[0])
+    await setImmediate()
+    if (failure === '解码失败') {
+      const brokenUrl = displayed.get('first')
+      assert.ok(resolveObjectURL(brokenUrl))
+      first.rejectImage()
+      assert.equal(resolveObjectURL(brokenUrl), undefined)
+    }
+    assert.equal(displayed.has('first'), false)
+    assert.equal(requests.length, 1, '首卡失败后保持占位')
+
+    const retry = show('same', 'retry')
+    assert.equal(requests.length, 2, '另一张卡可以重新读取')
+    first.rejectImage()
+    first.release()
+    const joined = show('same', 'joined')
+    assert.equal(requests.length, 2, '后来的卡合并到重试请求')
+    assert.equal(requests[1].signal.aborted, false)
+    requests[1].resolve(raster)
+    await setImmediate()
+    const retriedUrl = displayed.get('retry')
+    assert.ok(resolveObjectURL(retriedUrl))
+    assert.equal(displayed.get('joined'), retriedUrl)
+    assert.equal(displayed.has('first'), false)
+    retry.release()
+    assert.ok(resolveObjectURL(retriedUrl))
+    joined.release()
+    assert.equal(resolveObjectURL(retriedUrl), undefined)
+  })
+}
+
+test('同范围旧读取在取消后迟到失败，仍可合并到已经开始的新读取', async t => {
+  const { requests, displayed, show } = previewRequests(t)
+  const old = show('same', 'old')
+  old.release()
+  assert.equal(requests[0].signal.aborted, true)
+  show('same', 'new')
+  assert.equal(requests.length, 2)
+
+  requests[0].reject(new Error('late failure'))
+  await setImmediate()
+  show('same', 'joined')
+  assert.equal(requests.length, 2)
+  requests[1].resolve(raster)
+  await setImmediate()
+  const url = displayed.get('new')
+  assert.ok(resolveObjectURL(url))
+  assert.deepEqual([...displayed], [['new', url], ['joined', url]])
+})
+
 test('缓存按实际字节淘汰，可见大原图离屏即释放', async t => {
   const { requests, displayed, show } = previewRequests(t)
   const sizes = { oldest: 9, recent: 8, oversize: 17 }

@@ -1,17 +1,19 @@
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
-import { basename, resolve } from 'node:path'
+import { readFileSync, readdirSync } from 'node:fs'
+import { basename, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 
-const COMPONENT_DECLARATIONS = [
-  'dist/components/EmptyState.vue.d.ts',
-  'dist/primitives/upload/materialFiles.d.ts',
-  'dist/primitives/upload/collectDroppedFiles.d.ts',
-  'dist/primitives/upload/useMaterialUploadQueue.d.ts',
-  'dist/primitives/upload/MaterialUploader.vue.d.ts',
-  'dist/primitives/upload/MaterialUploadList.vue.d.ts',
-  'dist/primitives/upload/ProgressRing.vue.d.ts',
-]
+export function sourceDeclarationPaths() {
+  const sourceRoot = fileURLToPath(new URL('../src/', import.meta.url))
+  return readdirSync(sourceRoot, { recursive: true, withFileTypes: true })
+    .filter(entry => entry.isFile() && /\.(ts|vue)$/.test(entry.name) && !entry.name.endsWith('.d.ts'))
+    .map(entry => {
+      const source = relative(sourceRoot, join(entry.parentPath, entry.name)).split(sep).join('/')
+      return 'dist/' + source.replace(/\.ts$/, '') + '.d.ts'
+    })
+    .sort()
+}
 
 function tar(args) {
   return execFileSync('tar', args, { encoding: 'utf8' })
@@ -21,7 +23,7 @@ function verifyRequiredEntries(archive, publicExports) {
   const exportPaths = Object.values(publicExports)
     .flatMap((target) => typeof target === 'string' ? [target] : Object.values(target))
     .map((path) => path.slice(2))
-  const required = new Set(['package.json', 'dist/provenance.json', ...exportPaths, ...COMPONENT_DECLARATIONS])
+  const required = new Set(['package.json', 'dist/provenance.json', ...exportPaths, ...sourceDeclarationPaths()])
   const entries = tar(['-tzf', archive]).trimEnd().split('\n')
   for (const path of required) {
     const entry = `package/${path}`

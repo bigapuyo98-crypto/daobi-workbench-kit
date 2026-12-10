@@ -44,7 +44,7 @@ function revokeImage(entry: ImageEntry) {
 }
 
 function removeEntry(entry: ImageEntry) {
-  entry.scope.delete(entry.id)
+  if (entry.scope.get(entry.id) === entry) entry.scope.delete(entry.id)
   pending.delete(entry)
   takeRetainedBlob(entry)
   entry.controller?.abort()
@@ -79,6 +79,9 @@ async function readImage(entry: ImageEntry, read: ReadDocumentCardImage, signal:
     publishImage(entry, blob)
   } catch {
     // 读取失败时继续显示文件图标。
+  } finally {
+    entry.controller = undefined
+    if (!signal.aborted && !entry.image) removeEntry(entry)
   }
 }
 
@@ -91,7 +94,6 @@ function pump() {
     entry.controller = controller
     // 已取消的读取仍占用名额，直到传输结束。
     void readImage(entry, read, controller.signal).finally(() => {
-      entry.controller = undefined
       activeReads--
       pump()
     })
@@ -146,7 +148,7 @@ export function retainDocumentCardImage(
       else removeEntry(entry)
     },
     rejectImage() {
-      if (entry.consumers.has(consumer)) revokeImage(entry)
+      if (entry.image && entry.consumers.has(consumer)) removeEntry(entry)
     },
   }
 }

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
-import { verifyPackContents } from '../scripts/verify-pack-contents.mjs'
+import { sourceDeclarationPaths, verifyPackContents } from '../scripts/verify-pack-contents.mjs'
 
 const { exports: publicExports } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'))
 const pkg = {
@@ -23,14 +23,7 @@ function tarFixture(t, files = {}, duplicate) {
   const entries = {
     'package.json': JSON.stringify(pkg),
     'dist/index.js': 'export {}',
-    'dist/index.d.ts': 'export {}',
-    'dist/components/EmptyState.vue.d.ts': 'export {}',
-    'dist/primitives/upload/materialFiles.d.ts': 'export {}',
-    'dist/primitives/upload/collectDroppedFiles.d.ts': 'export {}',
-    'dist/primitives/upload/useMaterialUploadQueue.d.ts': 'export {}',
-    'dist/primitives/upload/MaterialUploader.vue.d.ts': 'export {}',
-    'dist/primitives/upload/MaterialUploadList.vue.d.ts': 'export {}',
-    'dist/primitives/upload/ProgressRing.vue.d.ts': 'export {}',
+    ...Object.fromEntries(sourceDeclarationPaths().map(path => [path, 'export {}'])),
     'dist/theme/base.css': ':root {}',
     'dist/theme/skins/edu.css': ':root {}',
     'dist/theme/skins/sales.css': ':root {}',
@@ -55,11 +48,11 @@ function tarFixture(t, files = {}, duplicate) {
   return tgz
 }
 
-test('打包验收接受具有完整导出和正确源码提交的真实 tgz', (t) => {
+test('打包验收接受具有完整导出和正确源码提交的测试归档', (t) => {
   assert.doesNotThrow(() => verifyPackContents(tarFixture(t), identity))
 })
 
-test('打包验收拒绝缺少包内来源或 EmptyState 声明的真实 tgz', (t) => {
+test('打包验收拒绝缺少包内来源、EmptyState 声明或兼容样式的测试归档', (t) => {
   assert.throws(
     () => verifyPackContents(tarFixture(t, { 'dist/provenance.json': null }), identity),
     /缺少.*dist\/provenance\.json/,
@@ -73,6 +66,20 @@ test('打包验收拒绝缺少包内来源或 EmptyState 声明的真实 tgz', (
     /缺少.*theme\/legacy\.css/,
   )
 })
+
+for (const declaration of [
+  'DocumentCardImage.vue.d.ts',
+  'documentCardImages.d.ts',
+  'observeDocumentCardImage.d.ts',
+]) {
+  test(`打包验收拒绝缺少 ${declaration} 的归档`, (t) => {
+    const path = `dist/primitives/media/${declaration}`
+    assert.throws(
+      () => verifyPackContents(tarFixture(t, { [path]: null }), identity),
+      { message: `归档缺少 package/${path}` },
+    )
+  })
+}
 
 test('打包验收拒绝包内导出路径漂移', (t) => {
   const exports = { ...publicExports, './theme/legacy.css': './dist/theme/unused.css' }

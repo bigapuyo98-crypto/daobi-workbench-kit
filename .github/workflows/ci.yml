@@ -22,6 +22,17 @@ jobs:
       - run: npm ci
       - run: npm run type-check
       - run: npm run build
+      - name: Prepare desktop browser tests
+        run: |
+          browser_tests="$RUNNER_TEMP/workbench-kit-browser-tests"
+          npm install --prefix "$browser_tests" --no-audit --no-fund playwright-core@1.56.1
+          playwright="$browser_tests/node_modules/playwright-core"
+          node "$playwright/cli.js" install --with-deps chrome
+          chromium="$(command -v google-chrome)"
+          test -x "$chromium"
+          test -f "$playwright/index.mjs"
+          "$chromium" --version
+          printf 'WEKNORA_TEST_CHROMIUM=%s\nWEKNORA_TEST_PLAYWRIGHT=%s\n' "$chromium" "$playwright/index.mjs" >> "$GITHUB_ENV"
       - run: npm test
       - name: Pack and verify tarball contents
         run: node scripts/pack-release.mjs "$RUNNER_TEMP/workbench-kit" "$GITHUB_SHA"
