@@ -18,9 +18,11 @@
   --td-brand-color-disabled: var(--wb-color-primary-disabled);
   --td-brand-color-light: var(--wb-color-primary-light);
   --td-brand-color-focus: var(--wb-color-primary-focus);
+  --td-success-color: var(--wb-color-success);
 
   --td-bg-color-page: var(--wb-surface-page);
   --td-bg-color-container: var(--wb-surface-panel);
+  --td-bg-color-container-hover: var(--wb-surface-panel-hover);
   --td-bg-color-container-select: var(--wb-surface-panel);
   --td-bg-color-sidebar: var(--wb-surface-sidebar);
   --td-text-color-primary: var(--wb-text-primary);

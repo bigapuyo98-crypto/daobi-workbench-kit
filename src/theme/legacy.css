@@ -1,6 +1,7 @@
 /* 迁移期单向旧变量别名（消费者清零后逐项移除） */
 :root[data-wb-skin][theme-mode="light"],
 :root[data-wb-skin][theme-mode="dark"] {
+  --td-bg-color-settings-modal: var(--wb-surface-modal-sidebar);
   --app-font-family: var(--wb-font-family);
   --app-font-family-mono: var(--wb-font-family-mono);
 

@@ -38,6 +38,7 @@
   --wb-color-on-primary: #ffffff;
   --wb-color-accent-info: #3b82c4;
   --wb-color-danger: #e34d59;
+  --wb-color-success: #00a870;
 
   --wb-surface-page: #f7f9fb;
   --wb-surface-panel: #ffffff;
@@ -46,6 +47,8 @@
   --wb-surface-tint-sky: #eef5fc;
   --wb-surface-tint-apricot: #fdf5ec;
   --wb-surface-tint-slate: #f1f5f9;
+  --wb-surface-modal-sidebar: var(--wb-surface-page);
+  --wb-surface-panel-hover: var(--wb-surface-tint-slate);
   --wb-text-primary: #1f2937;
   --wb-text-secondary: #5b6777;
   --wb-text-muted: #8a96a6;
@@ -74,6 +77,7 @@
   --wb-color-on-primary: #0f172a;
   --wb-color-accent-info: #8fbde9;
   --wb-color-danger: #c64751;
+  --wb-color-success: #059465;
 
   --wb-surface-page: #181818;
   --wb-surface-panel: #242424;
@@ -82,6 +86,8 @@
   --wb-surface-tint-sky: #253447;
   --wb-surface-tint-apricot: #3b3028;
   --wb-surface-tint-slate: #30343b;
+  --wb-surface-modal-sidebar: var(--wb-surface-page);
+  --wb-surface-panel-hover: var(--wb-surface-secondary);
   --wb-text-primary: rgba(255, 255, 255, 0.9);
   --wb-text-secondary: rgba(255, 255, 255, 0.74);
   --wb-text-muted: rgba(255, 255, 255, 0.55);

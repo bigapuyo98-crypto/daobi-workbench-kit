@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN" data-wb-skin="edu" theme-mode="light">
+<head><meta charset="utf-8"><title>工作台壳交互验证</title></head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { createApp, h, ref } from 'vue'
+import { DialogPlugin } from 'tdesign-vue-next'
+import 'tdesign-vue-next/dist/tdesign.css'
+import '../src/theme/base.css'
+import '../src/theme/skins/edu.css'
+import '../src/theme/skins/sales.css'
+import '../src/theme/tdesign.css'
+import '../src/theme/legacy.css'
+import { PanelResizeHandle, SettingsModalShell, useModalShell, useTextChangeMotion } from '../src/index.ts'
+
+createApp({
+  setup() {
+    const visible = ref(false)
+    const panelMounted = ref(true)
+    const width = ref(240)
+    const loading = ref(false)
+    const customNav = ref(false)
+    const modelValue = ref('account')
+    const text = ref('原始内容')
+    const textElement = ref(null)
+    const ignoreEscape = ref(false)
+    const events = []
+    const calls = []
+    const shell = useModalShell({
+      visible: () => visible.value,
+      close: () => { visible.value = false; calls.push('close') },
+      snapshot: () => ({ text: text.value }),
+      ignoreEscape: () => ignoreEscape.value,
+      labels: { title: '表单有改动', discard: '舍弃内容' },
+    })
+    useTextChangeMotion(textElement, () => 'fixture', () => text.value)
+    const openNested = () => {
+      const dialog = DialogPlugin.confirm({
+        header: '上层确认',
+        closeOnEscKeydown: true,
+        onClose: () => dialog.destroy(),
+      })
+    }
+
+    window.shellFixture = {
+      calls, events, openNested,
+      unmountPanel: () => { panelMounted.value = false },
+      open: (pending = false, nav = false) => {
+        visible.value = true
+        loading.value = pending
+        customNav.value = nav
+      },
+      changeText: (value) => { text.value = value },
+      requestClose: () => shell.requestClose(() => calls.push('after')),
+      markClean: shell.markClean,
+      setIgnoreEscape: (value) => { ignoreEscape.value = value },
+    }
+    let startWidth = width.value
+    return () => [
+      h('div', { style: { position: 'relative', margin: '28px', width: width.value + 'px', height: '180px', zoom: 2 } }, [
+        panelMounted.value && h(PanelResizeHandle, {
+          edge: 'right',
+          label: '调整宽度',
+          value: width.value, min: 160, max: 360,
+          onStart: () => { startWidth = width.value; events.push('start') },
+          onResize: (delta, keyboard) => { width.value = startWidth + delta; events.push([delta, keyboard]) },
+          onEnd: () => events.push('end'),
+        }),
+        h('span', { ref: textElement, style: { display: 'inline-block' } }, text.value),
+      ]),
+      h('button', { onClick: () => { visible.value = true } }, '打开设置'),
+      h(SettingsModalShell, {
+        visible: visible.value,
+        title: '工作台设置',
+        modelValue: modelValue.value,
+        loading: loading.value,
+        labels: { loading: '正在读取设置', close: '退出设置' },
+        navGroups: [{ key: 'settings', label: '工作台', items: [
+          { key: 'account', label: '账户', badge: 2 },
+          { key: 'preferences', label: '偏好' },
+        ] }],
+        'onUpdate:modelValue': (value) => { modelValue.value = value },
+        onClose: shell.requestClose,
+      }, {
+        default: () => [
+          h('label', ['内容', h('textarea', {
+            value: text.value, onInput: (event) => { text.value = event.target.value },
+          })]),
+          h('button', { onClick: openNested }, '打开上层弹窗'),
+          h('div', { style: { height: '1000px', flexShrink: 0 } }),
+        ],
+        ...(customNav.value ? { nav: () => h('button', { class: 'nav-item' }, '自定义导航') } : {
+          'nav-icon': ({ item, active }) => h('span', {
+            class: 'nav-icon', 'data-key': item.key, 'data-active': String(active),
+          }, '图标'),
+        }),
+        'footer-note': () => h('p', { class: 'settings-footer-note' }, [
+          h('span', { class: 'settings-footer-note__icon' }, '提示'), '设置保存状态',
+        ]),
+      }),
+    ]
+  },
+}).mount('#app')
+</script>
+</body>
+</html>

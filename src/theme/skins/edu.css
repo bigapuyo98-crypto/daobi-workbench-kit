@@ -37,11 +37,14 @@
   --wb-color-on-primary-strong: #fff8f9;
   --wb-color-focus-ring: oklch(43% 0.14 25);
   --wb-color-danger: #e34d59;
+  --wb-color-success: #00a870;
 
   --wb-surface-page: oklch(99.3% 0.003 25);
   --wb-surface-panel: oklch(99.8% 0.001 25);
   --wb-surface-sidebar: oklch(99.8% 0.001 25);
   --wb-surface-secondary: #f3f3f3;
+  --wb-surface-modal-sidebar: #f9f9f9;
+  --wb-surface-panel-hover: var(--wb-surface-secondary);
   --wb-text-primary: oklch(21% 0.026 260);
   --wb-text-secondary: oklch(49% 0.023 260);
   --wb-text-muted: oklch(49% 0.023 260);
@@ -73,11 +76,14 @@
   --wb-color-on-primary-strong: #35151a;
   --wb-color-focus-ring: oklch(85% 0.11 25);
   --wb-color-danger: #c64751;
+  --wb-color-success: #059465;
 
   --wb-surface-page: oklch(17% 0.014 25);
   --wb-surface-panel: oklch(22% 0.016 25);
   --wb-surface-sidebar: oklch(22% 0.016 25);
   --wb-surface-secondary: #2c2c2c;
+  --wb-surface-modal-sidebar: #181818;
+  --wb-surface-panel-hover: var(--wb-surface-secondary);
   --wb-text-primary: oklch(95% 0.006 25);
   --wb-text-secondary: oklch(77% 0.013 25);
   --wb-text-muted: oklch(77% 0.013 25);

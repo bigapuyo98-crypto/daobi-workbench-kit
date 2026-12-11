@@ -89,6 +89,21 @@ for (const declaration of [
   })
 }
 
+for (const declaration of [
+  'shell/PanelResizeHandle.vue.d.ts',
+  'shell/SettingsModalShell.vue.d.ts',
+  'shell/useModalShell.d.ts',
+  'motion/useTextChangeMotion.d.ts',
+]) {
+  const path = `dist/primitives/${declaration}`
+  test(`打包验收拒绝缺少 ${declaration} 的归档`, (t) => {
+    assert.throws(
+      () => verifyPackContents(tarFixture(t, { [path]: null }), identity),
+      { message: `归档缺少 package/${path}` },
+    )
+  })
+}
+
 test('打包验收拒绝包内导出路径漂移', (t) => {
   const exports = { ...publicExports, './theme/legacy.css': './dist/theme/unused.css' }
   assert.throws(

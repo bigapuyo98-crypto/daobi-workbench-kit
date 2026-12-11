@@ -10,11 +10,14 @@
   --wb-space-empty-compact-x: 16px;
 
   --wb-radius-sm: 4px;
+  --wb-radius-control-sm: 6px;
   --wb-radius-md: 8px;
   --wb-radius-lg: 10px;
+  --wb-radius-modal: 12px;
   --wb-radius-xl: 18px;
   --wb-radius-round: 999px;
 
+  --wb-text-badge: 11px;
   --wb-text-xs: 12px;
   --wb-text-sm: 13px;
   --wb-text-md: 14px;
@@ -25,7 +28,12 @@
   --wb-weight-title: 600;
 
   --wb-motion-fast: 150ms;
+  --wb-motion-base: 200ms;
   --wb-motion-slow: 300ms;
+
+  --wb-shadow-modal: 0 6px 30px 5px rgba(0, 0, 0, 0.05), 0 16px 24px 2px rgba(0, 0, 0, 0.04), 0 8px 10px -5px rgba(0, 0, 0, 0.08);
+  --wb-scrollbar-thumb: #c5c5c5;
+  --wb-scrollbar-thumb-hover: #a6a6a6;
 
   --wb-font-family: var(
     --wb-user-font-family,

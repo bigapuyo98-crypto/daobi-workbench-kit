@@ -86,6 +86,7 @@ test('依赖白名单：src 禁止 @/ 别名，外部 import 必须在 peerDepen
     const text = readFileSync(file, 'utf8')
     for (const spec of collectImports(text)) {
       assert.ok(!spec.startsWith('@/'), `${rel} 禁止使用应用别名: ${spec}`)
+      assert.ok(!spec.startsWith('tdesign-vue-next/'), `${rel} 必须从 TDesign 顶层导入: ${spec}`)
       if (spec.startsWith('.') || spec.startsWith('/')) continue
       const pkgName = spec.startsWith('@')
         ? spec.split('/').slice(0, 2).join('/')
@@ -98,12 +99,12 @@ test('依赖白名单：src 禁止 @/ 别名，外部 import 必须在 peerDepen
   }
 })
 
-test('模板守卫：Vue SFC 禁止隐式使用全局注册的 <t-icon>', () => {
+test('模板守卫：Vue SFC 禁止隐式使用全局 TDesign 图标和加载组件', () => {
   const vueFiles = walk(SRC_ROOT).filter((f) => f.endsWith('.vue'))
   for (const file of vueFiles) {
     const rel = relative(ROOT, file)
     const text = readFileSync(file, 'utf8')
-    assert.doesNotMatch(text, /<t-icon\b/i, `${rel} 不得隐式使用全局 <t-icon>，请显式导入或改用 slot`)
+    assert.doesNotMatch(text, /<t-(?:icon|loading)\b/i, `${rel} 不得隐式使用全局 TDesign 组件，请显式导入或改用 slot`)
   }
 })
 
@@ -179,7 +180,7 @@ function skinTokens(skin, mode) {
   const modeSelector = `[theme-mode="${mode}"]`
   const selectors = new Set([':root', skinSelector, skinSelector + modeSelector, selectorPrefix + ']' + modeSelector])
   const tokens = new Map()
-  for (const file of ['base.css', `skins/${skin}.css`, 'legacy.css']) {
+  for (const file of ['base.css', `skins/${skin}.css`, 'tdesign.css', 'legacy.css']) {
     const css = themeCss(file).replace(/\/\*[\s\S]*?\*\//g, '')
     for (const [, selectorList, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       if (!selectorList.split(',').some((selector) => selectors.has(selector.trim()))) continue
@@ -211,6 +212,25 @@ test('迁移的工作台与登录旧令牌只直接读取共享令牌', () => {
       tokens.set('--wb-login-accent', '#123456')
       assert.equal(computedToken(tokens, '--kh-color-accent'), '#123456', `${skin}/${mode}`)
       assert.notEqual(computedToken(tokens, '--kh-ui-accent'), '#123456', `${skin}/${mode}`)
+    }
+  }
+})
+
+test('设置壳与现有 TDesign 消费者共用两种皮肤的明暗取值', () => {
+  for (const [skin, mode, sidebar, hover, success] of [
+    ['edu', 'light', '#f9f9f9', '#f3f3f3', '#00a870'],
+    ['edu', 'dark', '#181818', '#2c2c2c', '#059465'],
+    ['sales', 'light', '#f7f9fb', '#f1f5f9', '#00a870'],
+    ['sales', 'dark', '#181818', '#2c2c2c', '#059465'],
+  ]) {
+    const tokens = skinTokens(skin, mode)
+    for (const [shared, alias, expected] of [
+      ['--wb-surface-modal-sidebar', '--td-bg-color-settings-modal', sidebar],
+      ['--wb-surface-panel-hover', '--td-bg-color-container-hover', hover],
+      ['--wb-color-success', '--td-success-color', success],
+    ]) {
+      assert.equal(computedToken(tokens, shared), expected, `${skin}/${mode} ${shared}`)
+      assert.equal(tokens.get(alias), `var(${shared})`, `${skin}/${mode} ${alias}`)
     }
   }
 })

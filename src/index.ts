@@ -67,3 +67,18 @@ export {
 export {
   useImageCopyAction, type ImageCopyLabels, type ImageCopyOptions, type ImageCopyState,
 } from './primitives/media/useImageCopyAction'
+
+export { default as PanelResizeHandle } from './primitives/shell/PanelResizeHandle.vue'
+export {
+  default as SettingsModalShell,
+  type SettingsModalNavItem,
+  type SettingsModalNavGroup,
+  type SettingsModalShellLabels,
+} from './primitives/shell/SettingsModalShell.vue'
+export {
+  useModalShell,
+  type ModalShellLabels,
+  type ModalShellOptions,
+  type ModalShellController,
+} from './primitives/shell/useModalShell'
+export { useTextChangeMotion } from './primitives/motion/useTextChangeMotion'
