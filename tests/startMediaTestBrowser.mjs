@@ -21,7 +21,8 @@ export async function startMediaTestBrowser(t, query = '', fixture = '/tests/med
   })
   server = await createServer({
     root: fileURLToPath(new URL('..', import.meta.url)),
-    cacheDir, logLevel: 'error', optimizeDeps: { noDiscovery: true },
+    cacheDir, logLevel: 'error',
+    optimizeDeps: { noDiscovery: true, include: ['vue', 'tdesign-vue-next'] },
     server: { host: '127.0.0.1', port: 0, hmr: false },
   })
   await server.listen()

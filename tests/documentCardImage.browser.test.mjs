@@ -19,7 +19,8 @@ test('桌面滚动按需取图，错误保留占位，解除范围时释放共�
   let browser, server
   try {
     server = await createServer({
-      root, cacheDir, logLevel: 'error', optimizeDeps: { noDiscovery: true },
+      root, cacheDir, logLevel: 'error',
+      optimizeDeps: { noDiscovery: true, include: ['vue', 'tdesign-vue-next'] },
       server: { host: '127.0.0.1', port: 0, hmr: false },
     })
     await server.listen()
