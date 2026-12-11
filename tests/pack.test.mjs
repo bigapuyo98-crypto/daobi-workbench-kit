@@ -71,6 +71,14 @@ for (const declaration of [
   'DocumentCardImage.vue.d.ts',
   'documentCardImages.d.ts',
   'observeDocumentCardImage.d.ts',
+  'mediaPool.d.ts',
+  'protectedResource.d.ts',
+  'protectedRichMedia.d.ts',
+  'useProtectedImageRecovery.d.ts',
+  'observeElementVisibility.d.ts',
+  'MediaImage.vue.d.ts',
+  'copyImageToClipboard.d.ts',
+  'useImageCopyAction.d.ts',
 ]) {
   test(`打包验收拒绝缺少 ${declaration} 的归档`, (t) => {
     const path = `dist/primitives/media/${declaration}`

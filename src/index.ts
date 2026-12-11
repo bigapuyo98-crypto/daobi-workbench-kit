@@ -32,3 +32,38 @@ export { default as MaterialUploader, type MaterialUploaderExpose } from './prim
 export { default as ProgressRing } from './primitives/upload/ProgressRing.vue'
 
 export { default as DocumentCardImage } from './primitives/media/DocumentCardImage.vue'
+export {
+  createProtectedMediaPool,
+  documentCardPool,
+  sharedMediaPool,
+  type ActiveMediaUrl,
+  type LoadedMediaResource,
+  type LoadMediaBlobOptions,
+  type MediaFailurePolicy,
+  type MediaPriority,
+  type MediaUrlLease,
+  type MediaVariant,
+  type ProtectedMediaPool,
+  type ProtectedMediaPoolConfig,
+  type ReadMediaResource,
+  type RetainMediaUrlOptions,
+} from './primitives/media/mediaPool'
+export {
+  applyProtectedFile, isRasterProtectedFile, RESOURCE_PREVIEW_EVENT, responseFileName,
+  type LoadedProtectedFile, type ResourcePreviewDetail,
+} from './primitives/media/protectedResource'
+export {
+  acquireProtectedViewerUrl, clearProtectedMediaFailures, hydrateProtectedMedia, releaseProtectedMediaRoot, rewriteProtectedMediaHtml,
+  type HydrateProtectedMediaOptions, type ProtectedMediaRequest, type ProtectedViewerUrl,
+  type ProtectedViewerUrlOptions, type RewriteProtectedMediaOptions,
+} from './primitives/media/protectedRichMedia'
+export { useProtectedImageRecovery, type ProtectedImageRecoveryOptions } from './primitives/media/useProtectedImageRecovery'
+export { default as MediaImage } from './primitives/media/MediaImage.vue'
+export { observeElementVisibility } from './primitives/media/observeElementVisibility'
+export {
+  convertImageBlobToPng, copyImageBlobToClipboard, normalizeImageBlobToPng,
+  type ClipboardCopyEnv, type ImageBlobSource,
+} from './primitives/media/copyImageToClipboard'
+export {
+  useImageCopyAction, type ImageCopyLabels, type ImageCopyOptions, type ImageCopyState,
+} from './primitives/media/useImageCopyAction'

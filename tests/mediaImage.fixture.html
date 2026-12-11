@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>共享媒体验收</title>
+  <link rel="stylesheet" href="/dist/style.css">
+  <style>
+    body { margin: 2rem; font-family: system-ui, sans-serif; background: #f8f6ef; color: #20342e; }
+    button { margin: 0 .5rem .75rem 0; }
+    .samples { display: flex; gap: 1rem; }
+    figure { margin: 0; width: 14rem; }
+    figcaption { padding: .5rem 0; }
+    .sample { display: block; height: 8rem; background: #e3e9e3; }
+    .sample em { display: block; padding: .75rem; }
+    #lazy { margin-top: 105vh; }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <script type="module">
+    import { createApp, h, ref } from 'vue'
+    import * as kit from '/dist/index.js'
+    window.mediaKit = kit
+
+    if (kit.MediaImage && !new URLSearchParams(location.search).has('rich-only')) {
+      const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPwm9AKAAKTAWRp+9zZAAAAAElFTkSuQmCC'), char => char.charCodeAt(0))
+      const blob = new Blob([png], { type: 'image/png' })
+      const controller = new AbortController()
+      const accessScope = controller.signal
+      const requests = []
+      const pending = new Map()
+      const variant = ref('preview')
+      const read = (key, requested, signal) => {
+        const id = `${key}:${requested}`
+        requests.push(id)
+        if (key === 'lazy') return Promise.resolve({ blob, variant: requested, cropped: false })
+        return new Promise((resolve, reject) => {
+          pending.set(id, () => resolve({ blob, variant: requested, cropped: false }))
+          signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+        })
+      }
+      const finish = id => pending.get(id)?.()
+      for (const key of ['viewer', 'cropped']) {
+        await kit.sharedMediaPool.loadBlob(accessScope, key, {
+          variant: 'thumb', read: async () => ({ blob, variant: 'thumb', cropped: key === 'cropped' }),
+        })
+      }
+      const sample = (key, alt, props) => h('figure', { id: key }, [
+        h('div', { class: 'sample' }, [h(kit.MediaImage, { resourceKey: key, alt, accessScope, read, ...props }, {
+          default: () => h('em', '等待进入视口'),
+          ...(key === 'lazy' ? {} : { loading: () => h('em', '正在加载图片') }),
+          error: () => h('em', '图片读取失败'),
+        })]),
+        h('figcaption', alt),
+      ])
+      createApp(() => [
+        h('button', { id: 'complete-preview', onClick: () => finish('viewer:preview') }, '完成预览读取'),
+        h('button', { id: 'upgrade', onClick: () => { variant.value = 'original' } }, '读取原图'),
+        h('button', { id: 'complete-original', onClick: () => finish('viewer:original') }, '完成原图读取'),
+        h('button', { id: 'downgrade', onClick: () => { variant.value = 'thumb' } }, '切回缩略档'),
+        h('button', { id: 'abort', onClick: () => controller.abort() }, '中止访问范围'),
+        h('div', { class: 'samples' }, [
+          sample('viewer', '查看器', { variant: variant.value, eager: true, allowPlaceholder: true }),
+          sample('cropped', '裁切缩略图', { variant: 'preview', eager: true, allowPlaceholder: true }),
+        ]),
+        sample('lazy', '视口内读取', { objectFit: 'cover' }),
+      ]).mount('#app')
+      window.mediaFixture = { requests, finish }
+    }
+  </script>
+</body>
+</html>
