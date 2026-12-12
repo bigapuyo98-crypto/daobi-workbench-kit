@@ -82,3 +82,7 @@ export {
   type ModalShellController,
 } from './primitives/shell/useModalShell'
 export { useTextChangeMotion } from './primitives/motion/useTextChangeMotion'
+export {
+  default as CollapsibleText,
+  type CollapsibleTextLabels,
+} from './primitives/shell/CollapsibleText.vue'

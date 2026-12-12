@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN" data-wb-skin="edu" theme-mode="light">
+<head>
+  <meta charset="utf-8">
+  <title>CollapsibleText 交互验证</title>
+  <style>
+    .host-summary {
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      background: var(--wb-bg-surface, #fff);
+    }
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script type="module">
+import { createApp, h, ref } from 'vue'
+import '../src/theme/base.css'
+import '../src/theme/skins/edu.css'
+import '../src/theme/skins/sales.css'
+import { CollapsibleText } from '../src/index.ts'
+
+createApp({
+  setup() {
+    const width = ref(600)
+    const lines = ref(6)
+    const text = ref('第一行摘要内容\n第二行摘要内容\n第三行摘要内容\n第四行摘要内容\n第五行摘要内容\n第六行摘要内容')
+
+    window.collapsibleFixture = {
+      setWidth: (value) => { width.value = value },
+      setLines: (value) => { lines.value = value },
+      setText: (value) => { text.value = value },
+    }
+
+    return () => h('div', { style: { width: width.value + 'px' } }, [
+      h(CollapsibleText, {
+        class: 'host-summary',
+        text: text.value,
+        lines: lines.value,
+        labels: { expand: '展开摘要', collapse: '收起摘要' },
+      }),
+    ])
+  },
+}).mount('#app')
+</script>
+</body>
+</html>
