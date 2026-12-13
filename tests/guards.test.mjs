@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { join, relative, resolve, sep } from 'node:path'
 import test from 'node:test'
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -131,29 +131,42 @@ test('分皮肤守卫：sales 皮肤禁止教辅红色或旧绿色', () => {
   assert.doesNotMatch(salesSkin, /#(?:b42332|07c05f)\b/i, 'sales.css 不得包含 #b42332 或 #07c05f')
 })
 
-test('样式解耦守卫：全包禁止右值引用旧前缀变量，组件与原语禁止引用 --td-* 或声明旧前缀变量', () => {
-  const allStyleFiles = walk(SRC_ROOT).filter((f) => /\.(css|less|vue)$/.test(f))
-  for (const file of allStyleFiles) {
-    const rel = relative(ROOT, file)
-    const text = readFileSync(file, 'utf8')
+function assertDecoupledStyles(rel, text) {
+  if (!/\.(css|less|vue|ts|tsx|mjs|js)$/.test(rel)) return
+  assert.doesNotMatch(
+    text,
+    /var\(\s*--(?:sd|kh|app)-/,
+    `${rel} 禁止右值引用应用旧变量 (--sd-*/--kh-*/--app-*)`,
+  )
+  if (rel.startsWith('src/components/') || rel.startsWith('src/primitives/')) {
     assert.doesNotMatch(
       text,
-      /var\(\s*--(?:sd|kh|app)-/,
-      `${rel} 禁止右值引用应用旧变量 (--sd-*/--kh-*/--app-*)`,
+      /var\(\s*--td-/,
+      `${rel} 禁止组件/原语绕过 --wb-* 直接引用 --td-*`,
     )
-    if (rel.startsWith('src/components/') || rel.startsWith('src/primitives/')) {
-      assert.doesNotMatch(
-        text,
-        /var\(\s*--td-/,
-        `${rel} 禁止组件/原语绕过 --wb-* 直接引用 --td-*`,
-      )
-      assert.doesNotMatch(
-        text,
-        /--(?:sd|kh|app)-[\w-]+\s*:/,
-        `${rel} 禁止组件/原语声明应用旧变量`,
-      )
-    }
+    assert.doesNotMatch(
+      text,
+      /--(?:sd|kh|app)-[\w-]+\s*:/,
+      `${rel} 禁止组件/原语声明应用旧变量`,
+    )
   }
+}
+
+test('样式解耦守卫：全包禁止右值引用旧前缀变量，组件与原语禁止引用 --td-* 或声明旧前缀变量', () => {
+  for (const file of walk(SRC_ROOT)) {
+    assertDecoupledStyles(relative(ROOT, file).split(sep).join('/'), readFileSync(file, 'utf8'))
+  }
+})
+
+test('动效脚本不能通过内联样式绕过共享令牌', () => {
+  const file = 'src/primitives/motion/useFaveBurst.ts'
+  const check = value => assertDecoupledStyles(file, `dot.style.backgroundColor = '${value}'`)
+  assert.throws(() => check('var(--td-error-color, currentColor)'), /直接引用 --td-/)
+  for (const prefix of ['sd', 'kh', 'app']) {
+    assert.throws(() => check(`var( --${prefix}-accent)`), /右值引用应用旧变量/)
+  }
+  assert.throws(() => assertDecoupledStyles(file, `el.style.cssText = '--sd-accent: currentColor'`), /声明应用旧变量/)
+  check('color-mix(in srgb, currentColor 80%, var(--wb-surface-panel))')
 })
 
 test('主题变量契约：--wb-* 单向解析且全图无环，反向引用反例必须被拦截', () => {

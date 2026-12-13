@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN" data-wb-skin="edu" theme-mode="light">
+<head>
+  <meta charset="utf-8">
+  <title>卡片原语交互验证</title>
+  <style>
+    body { background: var(--wb-surface-page); color: var(--wb-text-primary); font: 14px var(--wb-font-family); padding: 16px; }
+    form, .actions { display: flex; gap: 8px; margin-bottom: 20px; }
+    button { font: inherit; color: inherit; padding: 6px 12px; border: 1px solid var(--wb-border-default); border-radius: var(--wb-radius-md); background: var(--wb-surface-panel); }
+    button[aria-pressed="true"] { color: var(--wb-color-primary); background: var(--wb-color-primary-light); }
+    .accent[aria-pressed="true"] { color: var(--wb-color-danger); }
+    article { border-radius: var(--wb-radius-card); background: var(--wb-surface-panel); }
+  </style>
+</head>
+<body>
+<main id="app"></main>
+<script type="module">
+import { createApp, h, nextTick, reactive } from 'vue'
+import * as kit from '../src/index.ts'
+import '../src/theme/base.css'
+import '../src/theme/skins/edu.css'
+import '../src/theme/skins/sales.css'
+
+window.nextTick = nextTick
+const sample = window.sample = reactive({
+  filter: '', selected: false, disabled: false, busy: false, visible: true,
+  submits: 0, opens: 0, attempts: 0,
+  width: 640, items: [80, 120, 70, 105, 50, 60].map((height, i) => ({ id: i + 1, height })),
+})
+const options = [{ value: '', label: '全部' }, { value: 'a', label: '第一组' }, { value: 'b', label: '第二组', muted: true }]
+const columns = (width, viewport, gap) => Math.min(viewport < 900 ? 2 : 3, Math.max(1, Math.floor((width + gap) / (200 + gap))))
+window.activate = play => {
+  sample.selected = !sample.selected
+  return play(Promise.resolve(sample.selected))
+}
+const onToggle = play => { sample.attempts++; return window.activate(play) }
+const icon = ({ pressed }) => h('span', pressed ? '已选' : '未选')
+
+createApp({
+  render: () => [
+    h('form', { onSubmit(event) { event.preventDefault(); sample.submits++ } }, [
+      h(kit.FacetFilterBar, {
+        label: '分组', options, modelValue: sample.filter, 'onUpdate:modelValue': value => { sample.filter = value },
+      }, () => h('span', '分组')),
+    ]),
+    h('div', { class: 'actions', onClick: () => { sample.opens++ } }, [
+      sample.visible && h(kit.FaveToggle, {
+        label: '切换甲', pressed: sample.selected, disabled: sample.disabled, busy: sample.busy, onToggle,
+      }, { icon }),
+      h(kit.FaveToggle, {
+        class: 'accent', label: '切换乙', pressed: sample.selected, count: Number(sample.selected), onToggle,
+      }, { icon }),
+    ]),
+    h(kit.MasonryCardWall, {
+      items: sample.items, columnCount: columns, 'aria-label': '样例卡片', style: { width: `${sample.width}px`, gap: '12px 20px' },
+    }, ({ item }) => h('article', { style: { height: `${item.height}px` } }, [h('button', `编号 ${item.id}`)])),
+  ],
+}).mount('#app')
+</script>
+</body>
+</html>
