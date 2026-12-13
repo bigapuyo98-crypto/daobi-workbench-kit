@@ -54,7 +54,10 @@ test('卡片原语在桌面浏览器中的公开交互', options, async t => {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.waitForFunction(() => window.sample)
-  assert.equal(await page.evaluate(async () => typeof (await import('/src/index.ts')).useFaveBurst), 'function')
+  assert.deepEqual(await page.evaluate(async () => {
+    const kit = await import('/src/index.ts')
+    return [typeof kit.useFaveBurst, 'createFaveBurstController' in kit]
+  }), ['function', false])
 
   await t.test('单选保持焦点，弱化项仍可选择，不提交外层表单', async () => {
     const group = page.getByRole('group', { name: '分组' })
@@ -98,9 +101,13 @@ test('卡片原语在桌面浏览器中的公开交互', options, async t => {
     assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
     await first.press('Space')
     assert.equal(await first.getAttribute('aria-pressed'), 'false')
-    assert.equal(await first.evaluate(el => el.getAnimations({ subtree: true }).length), 1)
+    assert.deepEqual(await first.evaluate(el => {
+      const host = el.querySelector('.fave-toggle__icon')
+      return [el.getAnimations({ subtree: true }).length, host.firstElementChild.getAnimations().length]
+    }), [1, 1])
     await second.click()
     assert.equal(await second.locator('.fave-burst-spark').count(), 7)
+    assert.equal(await second.locator('.fave-toggle__icon > .fave-burst-layer').count(), 1)
     assert.equal(await first.locator('.fave-burst-spark').count(), 0)
     assert.deepEqual(await page.evaluate(() => [sample.attempts, sample.opens]), [2, 0])
     await page.emulateMedia({ reducedMotion: 'reduce' })

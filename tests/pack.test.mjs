@@ -94,6 +94,10 @@ for (const declaration of [
   'shell/SettingsModalShell.vue.d.ts',
   'shell/useModalShell.d.ts',
   'motion/useTextChangeMotion.d.ts',
+  'motion/useFaveBurst.d.ts',
+  'cards/FacetFilterBar.vue.d.ts',
+  'cards/FaveToggle.vue.d.ts',
+  'cards/MasonryCardWall.vue.d.ts',
 ]) {
   const path = `dist/primitives/${declaration}`
   test(`打包验收拒绝缺少 ${declaration} 的归档`, (t) => {

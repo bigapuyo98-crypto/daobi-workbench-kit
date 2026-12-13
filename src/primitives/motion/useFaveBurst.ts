@@ -26,12 +26,6 @@ export interface FaveBurstRun {
   cancel: () => void
 }
 
-export interface FaveBurstControllerOptions {
-  preset?: Partial<FaveBurstPreset>
-  prefersReducedMotion?: () => boolean
-  createElement?: (tag: string) => HTMLElement
-}
-
 export const LIKE_BURST_PRESET: FaveBurstPreset = {
   sparkCount: 7,
   sparkSize: 4,
@@ -53,11 +47,10 @@ export function createFaveBurstPlan(options: {
   const preset: FaveBurstPreset = { ...LIKE_BURST_PRESET, ...options.preset }
   const iconRadius = Math.max(options.iconRadius ?? 8, 4)
   const sparkRadius = iconRadius + Math.max(iconRadius * (preset.sparkRadiusMultiplier - 1), 10)
-  const angleStep = (Math.PI * 2) / Math.max(preset.sparkCount, 1)
 
   const sparks: FaveSparkSpec[] = []
   for (let i = 0; i < preset.sparkCount; i++) {
-    const angle = angleStep * i - Math.PI / 2
+    const angle = (Math.PI * 2 / preset.sparkCount) * i - Math.PI / 2
     sparks.push({
       dx: Number((Math.cos(angle) * sparkRadius).toFixed(2)),
       dy: Number((Math.sin(angle) * sparkRadius).toFixed(2)),
@@ -79,7 +72,7 @@ function measureIconRadius(icon: HTMLElement): number {
   return Math.max(Math.min(rect?.width || 16, rect?.height || 16) / 2, 6)
 }
 
-function animateSpark(overlay: HTMLElement, spark: FaveSparkSpec, preset: FaveBurstPreset, createEl: CreateElement) {
+function animateSpark(overlay: HTMLElement, spark: FaveSparkSpec, createEl: CreateElement) {
   const dot = createEl('span')
   dot.className = 'fave-burst-spark'
   dot.setAttribute('aria-hidden', 'true')
@@ -102,16 +95,16 @@ function animateSpark(overlay: HTMLElement, spark: FaveSparkSpec, preset: FaveBu
       { transform: `translate3d(${spark.dx}px, ${spark.dy}px, 0) scale(0)`, opacity: 0, offset: 1 },
     ],
     {
-      duration: Math.round(preset.durationMs * 0.8),
-      delay: preset.sparkDelayMs,
+      duration: Math.round(LIKE_BURST_PRESET.durationMs * 0.8),
+      delay: LIKE_BURST_PRESET.sparkDelayMs,
       easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
       fill: 'none',
     },
   )
 }
 
-function animateSelection(icon: HTMLElement, preset: FaveBurstPreset, createEl: CreateElement): BurstEffects {
-  const plan = createFaveBurstPlan({ iconRadius: measureIconRadius(icon), preset })
+function animateSelection(icon: HTMLElement, createEl: CreateElement): BurstEffects {
+  const plan = createFaveBurstPlan({ iconRadius: measureIconRadius(icon) })
   const overlay = createEl('span')
   overlay.className = 'fave-burst-layer'
   overlay.setAttribute('aria-hidden', 'true')
@@ -132,13 +125,13 @@ function animateSelection(icon: HTMLElement, preset: FaveBurstPreset, createEl: 
       { transform: 'scale(1)', offset: 1 },
     ],
     {
-      duration: Math.round(preset.durationMs * 0.6),
+      duration: Math.round(LIKE_BURST_PRESET.durationMs * 0.6),
       easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
       fill: 'none',
     },
   )]
   for (const spark of plan.sparks) {
-    const animation = animateSpark(overlay, spark, preset, createEl)
+    const animation = animateSpark(overlay, spark, createEl)
     if (animation) animations.push(animation)
   }
   return { animations, overlay }
@@ -176,12 +169,12 @@ function trackBurst(active: Map<HTMLElement, () => void>, container: HTMLElement
 
 type BurstTarget = HTMLElement | null | undefined
 
-function createPlayback(prefersReducedMotion: () => boolean) {
+function createPlayback() {
   const active = new Map<HTMLElement, () => void>()
   function play(container: BurstTarget, icon: BurstTarget, animate: (icon: HTMLElement) => BurstEffects): FaveBurstRun {
     if (!container) return skipped
     active.get(container)?.()
-    if (!icon || prefersReducedMotion() || typeof icon.animate !== 'function') return skipped
+    if (!icon || isReducedMotionPreferred() || typeof icon.animate !== 'function') return skipped
     return trackBurst(active, container, animate(icon))
   }
   function cancelAll() {
@@ -191,28 +184,28 @@ function createPlayback(prefersReducedMotion: () => boolean) {
 }
 
 export function createFaveBurstController({
-  preset: overrides, prefersReducedMotion = isReducedMotionPreferred, createElement = tag => document.createElement(tag),
-}: FaveBurstControllerOptions = {}) {
-  const preset = { ...LIKE_BURST_PRESET, ...overrides }
-  const { play, cancelAll } = createPlayback(prefersReducedMotion)
-  const iconToContainer = new WeakMap<HTMLElement, HTMLElement>()
+  createElement = tag => document.createElement(tag),
+}: { createElement?: CreateElement } = {}) {
+  const { play, cancelAll } = createPlayback()
+  const hostByGlyph = new WeakMap<HTMLElement, HTMLElement>()
 
-  function playSelect(container: BurstTarget, icon?: BurstTarget): FaveBurstRun {
-    const target = icon ?? container
-    if (target && container) iconToContainer.set(target, container)
-    return play(container, target, element => animateSelection(element, preset, createElement))
+  function playSelect(host: BurstTarget, glyph?: BurstTarget): FaveBurstRun {
+    if (!host) return skipped
+    const target = glyph || host
+    hostByGlyph.set(target, host)
+    return play(host, target, element => animateSelection(element, createElement))
   }
 
-  function playDeselect(icon: BurstTarget, container?: BurstTarget): FaveBurstRun {
-    const target = container ?? (icon && iconToContainer.get(icon)) ?? icon
-    return play(target, icon, element => ({ animations: [animateRecoil(element)] }))
+  function playDeselect(glyph: BurstTarget, host?: BurstTarget): FaveBurstRun {
+    const target = host || (glyph && hostByGlyph.get(glyph)) || glyph
+    return play(target, glyph, element => ({ animations: [animateRecoil(element)] }))
   }
 
   return { playSelect, playDeselect, cancelAll }
 }
 
-export function useFaveBurst(options: FaveBurstControllerOptions = {}) {
-  const controller = createFaveBurstController(options)
+export function useFaveBurst() {
+  const controller = createFaveBurstController()
   onScopeDispose(() => controller.cancelAll())
   return controller
 }

@@ -8,7 +8,7 @@ export { default as EmptyState } from './components/EmptyState.vue'
 export { default as FacetFilterBar } from './primitives/cards/FacetFilterBar.vue'
 export { default as FaveToggle } from './primitives/cards/FaveToggle.vue'
 export { default as MasonryCardWall } from './primitives/cards/MasonryCardWall.vue'
-export { useFaveBurst, type FaveBurstControllerOptions, type FaveBurstRun } from './primitives/motion/useFaveBurst'
+export { useFaveBurst, type FaveBurstRun } from './primitives/motion/useFaveBurst'
 
 export {
   acceptsMaterialFile,
