@@ -2,6 +2,7 @@
 <html lang="zh-CN" data-wb-skin="edu" theme-mode="light">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>卡片原语交互验证</title>
   <style>
     body { background: var(--wb-surface-page); color: var(--wb-text-primary); font: 14px var(--wb-font-family); padding: 16px; }
@@ -24,7 +25,7 @@ import '../src/theme/skins/sales.css'
 window.nextTick = nextTick
 const sample = window.sample = reactive({
   filter: '', selected: false, disabled: false, busy: false, visible: true,
-  submits: 0, opens: 0, attempts: 0,
+  submits: 0, opens: 0, attempts: 0, viewMode: 'list', viewLabels: {},
   width: 640, items: [80, 120, 70, 105, 50, 60].map((height, i) => ({ id: i + 1, height })),
 })
 const options = [{ value: '', label: '全部' }, { value: 'a', label: '第一组' }, { value: 'b', label: '第二组', muted: true }]
@@ -42,6 +43,9 @@ createApp({
       h(kit.FacetFilterBar, {
         label: '分组', options, modelValue: sample.filter, 'onUpdate:modelValue': value => { sample.filter = value },
       }, () => h('span', '分组')),
+      h(kit.FileViewToggle, {
+        ...sample.viewLabels, modelValue: sample.viewMode, 'onUpdate:modelValue': value => { sample.viewMode = value },
+      }),
     ]),
     h('div', { class: 'actions', onClick: () => { sample.opens++ } }, [
       sample.visible && h(kit.FaveToggle, {

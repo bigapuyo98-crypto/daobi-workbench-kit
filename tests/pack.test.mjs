@@ -97,6 +97,7 @@ for (const declaration of [
   'motion/useFaveBurst.d.ts',
   'cards/FacetFilterBar.vue.d.ts',
   'cards/FaveToggle.vue.d.ts',
+  'cards/FileViewToggle.vue.d.ts',
   'cards/MasonryCardWall.vue.d.ts',
 ]) {
   const path = `dist/primitives/${declaration}`

@@ -10,6 +10,7 @@ test('构建包根导出卡片原语和动效回执，且类型声明不暴露�
   const kit = await import('@daobi/workbench-kit')
   assert.ok(kit.FacetFilterBar)
   assert.ok(kit.FaveToggle)
+  assert.ok(kit.FileViewToggle)
   assert.ok(kit.MasonryCardWall)
   assert.equal(typeof kit.useFaveBurst, 'function')
   assert.equal('createFaveBurstController' in kit, false)
@@ -19,5 +20,6 @@ test('构建包根导出卡片原语和动效回执，且类型声明不暴露�
     '--ignoreConfig', '--noEmit', '--strict', '--skipLibCheck', '--target', 'ES2022',
     '--module', 'ESNext', '--moduleResolution', 'Bundler',
     resolve(root, 'tests/useFaveBurst.public.ts'),
+    resolve(root, 'tests/fileViewToggle.public.ts'),
   ], { cwd: root, stdio: 'inherit' })
 })

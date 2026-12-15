@@ -59,6 +59,70 @@ test('卡片原语在桌面浏览器中的公开交互', options, async t => {
     return [typeof kit.useFaveBurst, 'createFaveBurstController' in kit]
   }), ['function', false])
 
+  await t.test('文件视图按列表、缩略预览排列，键盘和点击更新外层视图且不提交表单', async () => {
+    const group = page.getByRole('group', { name: '文件视图' })
+    const buttons = group.getByRole('button')
+    assert.deepEqual(await buttons.evaluateAll(nodes => nodes.map(el => [
+      el.type, el.title, el.getAttribute('aria-label'), el.getAttribute('aria-pressed'),
+    ])), [
+      ['button', '列表', '列表', 'true'],
+      ['button', '缩略预览', '缩略预览', 'false'],
+    ])
+    const [list, grid] = [buttons.first(), buttons.last()]
+    await list.focus()
+    await page.keyboard.press('Tab')
+    assert.ok(await grid.evaluate(el => el === document.activeElement && el.matches(':focus-visible')))
+    await page.keyboard.press('Space')
+    assert.equal(await page.evaluate(() => sample.viewMode), 'grid')
+    assert.equal(await group.getByRole('button', { pressed: true }).getAttribute('title'), '缩略预览')
+    await page.keyboard.press('Shift+Tab')
+    await page.keyboard.press('Enter')
+    assert.equal(await page.evaluate(() => sample.viewMode), 'list')
+    await grid.click()
+    assert.deepEqual(await page.evaluate(() => [sample.viewMode, sample.submits]), ['grid', 0])
+    await page.evaluate(() => { sample.viewMode = 'list' })
+    assert.equal(await group.getByRole('button', { pressed: true }).getAttribute('title'), '列表')
+  })
+
+  await t.test('两套皮肤下文件视图保留紧凑图标、选中背景与键盘焦点', async () => {
+    const group = page.getByRole('group', { name: '文件视图' })
+    const viewport = page.viewportSize()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await group.getByRole('button').first().focus()
+    await page.keyboard.press('Tab')
+    for (const skin of ['edu', 'sales']) {
+      for (const mode of ['light', 'dark']) {
+        const style = await group.evaluate((root, { skin, mode }) => {
+          document.documentElement.dataset.wbSkin = skin
+          document.documentElement.setAttribute('theme-mode', mode)
+          const active = getComputedStyle(root.querySelector('[aria-pressed="true"]'))
+          const focused = getComputedStyle(root.querySelector('button:focus-visible'))
+          return {
+            width: root.offsetWidth, right: root.getBoundingClientRect().right,
+            icons: [...root.querySelectorAll('svg')].filter(el => el.getBoundingClientRect().width > 0).length,
+            active: active.backgroundColor, inactive: focused.backgroundColor,
+            focus: parseFloat(focused.outlineWidth), outline: focused.outlineColor,
+          }
+        }, { skin, mode })
+        assert.ok(style.width <= 64 && style.right <= 390)
+        assert.equal(style.icons, 2)
+        assert.notEqual(style.active, style.inactive)
+        assert.ok(style.focus >= 2 && style.outline !== style.inactive)
+      }
+    }
+    await page.setViewportSize(viewport)
+  })
+
+  await t.test('文件视图名称跟随调用方语言切换', async () => {
+    await page.evaluate(() => {
+      sample.viewLabels = { groupLabel: 'File view', listLabel: 'List', gridLabel: 'Thumbnails' }
+    })
+    const buttons = page.getByRole('group', { name: 'File view' }).getByRole('button')
+    assert.deepEqual(await buttons.evaluateAll(nodes => nodes.map(el => [el.title, el.getAttribute('aria-label')])), [
+      ['List', 'List'], ['Thumbnails', 'Thumbnails'],
+    ])
+  })
+
   await t.test('单选保持焦点，弱化项仍可选择，不提交外层表单', async () => {
     const group = page.getByRole('group', { name: '分组' })
     const buttons = group.getByRole('button')
