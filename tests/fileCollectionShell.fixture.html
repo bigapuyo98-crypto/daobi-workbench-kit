@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN" data-wb-skin="edu">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文件集合视图切换</title>
+<main id="app"></main>
+<script type="module">
+import { createApp, h, ref } from 'vue'
+import * as kit from '../src/index.ts'
+import '../src/theme/base.css'
+import '../src/theme/skins/edu.css'
+
+const hideToggle = ref(false)
+createApp({
+  render: () => [
+    h('button', { onClick: () => { hideToggle.value = !hideToggle.value } }, hideToggle.value ? '显示文件' : '只看问答'),
+    h(kit.FileCollectionShell, { hideToggle: hideToggle.value }, {
+      heading: () => h('h2', '文件集合'),
+      default: ({ grid }) => h('span', grid ? '文件缩略图' : '列表行'),
+    }),
+  ],
+}).mount('#app')
+</script>
+</html>
