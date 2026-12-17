@@ -4,6 +4,8 @@ export type WorkbenchSkin = 'edu' | 'sales'
 export type WorkbenchThemeMode = 'light' | 'dark'
 
 export { default as EmptyState } from './components/EmptyState.vue'
+export { default as UploadTaskPanelView, type UploadTaskPanelLabels } from './primitives/upload/UploadTaskPanelView.vue'
+export * from './primitives/upload/uploadProgress'
 
 export {
   createAuthRefreshQueue, isStreamAuthError, StreamAuthError,

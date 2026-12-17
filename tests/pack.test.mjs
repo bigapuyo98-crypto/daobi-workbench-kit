@@ -23,6 +23,8 @@ function tarFixture(t, files = {}, duplicate) {
   const entries = {
     'package.json': JSON.stringify(pkg),
     'dist/index.js': 'export {}',
+    'dist/pdf.js': 'export {}',
+    'dist/markdown.js': 'export {}',
     ...Object.fromEntries(sourceDeclarationPaths().map(path => [path, 'export {}'])),
     'dist/theme/base.css': ':root {}',
     'dist/theme/skins/edu.css': ':root {}',
@@ -106,6 +108,14 @@ for (const declaration of [
       () => verifyPackContents(tarFixture(t, { [path]: null }), identity),
       { message: `归档缺少 package/${path}` },
     )
+  })
+}
+
+for (const path of ['dist/markdown.js', 'dist/markdown.d.ts', 'dist/pdf.js', 'dist/pdf.d.ts']) {
+  test(`打包验收拒绝缺少 ${path} 的归档`, (t) => {
+    assert.throws(() => verifyPackContents(tarFixture(t, { [path]: null }), identity), {
+      message: `归档缺少 package/${path}`,
+    })
   })
 }
 

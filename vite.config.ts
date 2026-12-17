@@ -6,13 +6,17 @@ export default defineConfig({
   plugins: [vue()],
   build: {
     lib: {
-      entry: resolve(__dirname, 'src/index.ts'),
+      entry: {
+        index: resolve(__dirname, 'src/index.ts'),
+        markdown: resolve(__dirname, 'src/markdown.ts'),
+        pdf: resolve(__dirname, 'src/pdf.ts'),
+      },
       formats: ['es'],
-      fileName: () => 'index.js',
+      fileName: (_format, name) => name + '.js',
     },
     cssCodeSplit: false,
     rollupOptions: {
-      external: ['vue', 'tdesign-vue-next'],
+      external: /^(?:vue|tdesign-vue-next|pdfjs-dist|marked|marked-katex-extension|katex|dompurify|highlight\.js|mermaid)(?:\/|$)/,
       output: {
         assetFileNames: (assetInfo) => {
           if (assetInfo.names?.some((n) => n.endsWith('.css'))) return 'style.css'

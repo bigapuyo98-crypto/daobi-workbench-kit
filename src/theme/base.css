@@ -1,5 +1,6 @@
 /* @daobi/workbench-kit 公共基础令牌 */
 :root {
+  --wb-upload-warning: #ed7b2f;
   --wb-space-2: 8px;
   --wb-space-3: 12px;
   --wb-space-4: 16px;
