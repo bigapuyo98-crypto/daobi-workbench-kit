@@ -17,7 +17,8 @@
 <div id="app"></div>
 <script type="module">
   import { createApp, h } from 'vue'
-  import { DocumentCardImage } from '/src/index.ts'
+  import { DocumentCardImage } from '/dist/index.js'
+  import '/dist/style.css'
 
   const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPwm9AKAAKTAWRp+9zZAAAAAElFTkSuQmCC'), char => char.charCodeAt(0))
   const original = new Blob([png], { type: 'image/png' })

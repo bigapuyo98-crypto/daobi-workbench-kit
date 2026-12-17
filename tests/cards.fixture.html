@@ -17,10 +17,12 @@
 <main id="app"></main>
 <script type="module">
 import { createApp, h, nextTick, reactive } from 'vue'
-import * as kit from '../src/index.ts'
-import '../src/theme/base.css'
-import '../src/theme/skins/edu.css'
-import '../src/theme/skins/sales.css'
+import * as kit from '/dist/index.js'
+import '/dist/style.css'
+window.kit = kit
+import '../dist/theme/base.css'
+import '../dist/theme/skins/edu.css'
+import '../dist/theme/skins/sales.css'
 
 window.nextTick = nextTick
 const sample = window.sample = reactive({

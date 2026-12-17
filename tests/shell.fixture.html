@@ -7,12 +7,13 @@
 import { createApp, h, ref } from 'vue'
 import { DialogPlugin } from 'tdesign-vue-next'
 import 'tdesign-vue-next/dist/tdesign.css'
-import '../src/theme/base.css'
-import '../src/theme/skins/edu.css'
-import '../src/theme/skins/sales.css'
-import '../src/theme/tdesign.css'
-import '../src/theme/legacy.css'
-import { PanelResizeHandle, SettingsModalShell, useModalShell, useTextChangeMotion } from '../src/index.ts'
+import '../dist/theme/base.css'
+import '../dist/theme/skins/edu.css'
+import '../dist/theme/skins/sales.css'
+import '../dist/theme/tdesign.css'
+import '../dist/theme/legacy.css'
+import { PanelResizeHandle, SettingsModalShell, useModalShell, useTextChangeMotion } from '/dist/index.js'
+import '/dist/style.css'
 
 createApp({
   setup() {

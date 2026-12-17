@@ -6,9 +6,10 @@
 <main id="app"></main>
 <script type="module">
 import { createApp, h, ref } from 'vue'
-import * as kit from '../src/index.ts'
-import '../src/theme/base.css'
-import '../src/theme/skins/edu.css'
+import * as kit from '/dist/index.js'
+import '/dist/style.css'
+import '../dist/theme/base.css'
+import '../dist/theme/skins/edu.css'
 
 const hideToggle = ref(false)
 createApp({

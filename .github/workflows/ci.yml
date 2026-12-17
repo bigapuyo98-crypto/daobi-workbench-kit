@@ -32,7 +32,17 @@ jobs:
           test -f "$playwright/index.mjs"
           "$chromium" --version
           printf 'WEKNORA_TEST_CHROMIUM=%s\nWEKNORA_TEST_PLAYWRIGHT=%s\n' "$chromium" "$playwright/index.mjs" >> "$GITHUB_ENV"
+      - name: Build static browser fixtures
+        run: node tests/buildFixtures.mjs
       - run: npm test
+      - name: Upload browser fixtures for local verification
+        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        uses: actions/upload-artifact@v4
+        with:
+          name: workbench-browser-fixtures
+          path: node_modules/.kit-fixtures/
+          include-hidden-files: true
+          if-no-files-found: error
       - name: Pack and verify tarball contents
         run: node scripts/pack-release.mjs "$RUNNER_TEMP/workbench-kit" "$GITHUB_SHA"
       - name: Upload candidate assets

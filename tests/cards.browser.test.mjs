@@ -10,6 +10,10 @@ const options = {
 
 test('字号缩放后图片加载和容器变宽不改变卡片间距、顺序与焦点', options, async t => {
   const page = await startMediaTestBrowser(t, '', '/tests/cards.fixture.html')
+  const developmentRequests = await page.evaluate(() => performance.getEntriesByType('resource')
+    .map(entry => new URL(entry.name).pathname)
+    .filter(path => ['@vite', '@fs', 'src', 'node_modules'].includes(path.split('/')[1])))
+  assert.deepEqual(developmentRequests, [], '公开组件交互应直接消费静态资源')
   const wall = page.getByRole('region', { name: '样例卡片' })
   const buttons = wall.getByRole('button')
   await buttons.nth(1).focus()
@@ -54,8 +58,8 @@ test('卡片原语在桌面浏览器中的公开交互', options, async t => {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
   await page.waitForFunction(() => window.sample)
-  assert.deepEqual(await page.evaluate(async () => {
-    const kit = await import('/src/index.ts')
+  assert.deepEqual(await page.evaluate(() => {
+    const kit = window.kit
     return [typeof kit.useFaveBurst, 'createFaveBurstController' in kit]
   }), ['function', false])
 
