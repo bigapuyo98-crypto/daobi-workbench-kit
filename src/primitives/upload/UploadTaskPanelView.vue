@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { Button, Icon, Popconfirm } from 'tdesign-vue-next'
+import { Button, Popconfirm } from 'tdesign-vue-next'
+import {
+  ArrowUpIcon, CheckCircleIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon,
+  CloseIcon, ErrorIcon, FileSearchIcon, InfoCircleIcon, RefreshIcon,
+} from 'tdesign-icons-vue-next'
 import ProgressRing from './ProgressRing.vue'
 import UploadTaskRowView, { type UploadTaskRowLabels } from './UploadTaskRowView.vue'
 import {
@@ -100,26 +104,26 @@ const header = computed(() => {
   const { summary: s, labels } = props
   if (s.stage === 'uploading') {
     return {
-      tone: 'brand', icon: 'arrow-up', ring: s.totalBytes > 0 ? s.loadedBytes / s.totalBytes : 0,
+      tone: 'brand', icon: ArrowUpIcon, ring: s.totalBytes > 0 ? s.loadedBytes / s.totalBytes : 0,
       title: labels.titleUploading(s.transferSettled, s.transferTotal),
-      hint: { icon: 'info-circle', text: labels.hintUploading },
+      hint: { icon: InfoCircleIcon, text: labels.hintUploading },
     }
   }
   if (s.stage === 'parsing') {
     const done = s.uploaded - s.parsing
     return {
-      tone: 'brand', icon: 'file-search', ring: s.uploaded > 0 ? done / s.uploaded : 0,
+      tone: 'brand', icon: FileSearchIcon, ring: s.uploaded > 0 ? done / s.uploaded : 0,
       title: labels.titleParsing(done, s.uploaded),
-      hint: { icon: 'check-circle', text: labels.hintParsing },
+      hint: { icon: CheckCircleIcon, text: labels.hintParsing },
     }
   }
   if (s.ready === 0 && s.failed + s.duplicate === 0) {
-    return { tone: 'neutral', icon: 'close', title: labels.titleCancelled }
+    return { tone: 'neutral', icon: CloseIcon, title: labels.titleCancelled }
   }
   if (issueCount.value > 0) {
-    return { tone: 'warning', icon: 'error', title: labels.titleDoneWithIssues(s.ready, issueCount.value) }
+    return { tone: 'warning', icon: ErrorIcon, title: labels.titleDoneWithIssues(s.ready, issueCount.value) }
   }
-  return { tone: 'success', icon: 'check', title: labels.titleDone }
+  return { tone: 'success', icon: CheckIcon, title: labels.titleDone }
 })
 
 const subline = computed(() => {
@@ -182,7 +186,7 @@ watch([finishedCleanly, hovering], ([clean, hover], _, onCleanup) => {
       <header class="panel-header">
         <span class="panel-badge" :class="`is-${header.tone}`" aria-hidden="true">
           <ProgressRing v-if="header.ring !== undefined" class="panel-badge-ring" :value="header.ring" :size="36" :stroke="2.5" />
-          <Icon :name="header.icon" />
+          <component :is="header.icon" />
         </span>
         <div class="panel-heading">
           <div class="panel-title" aria-live="polite">{{ header.title }}</div>
@@ -197,7 +201,7 @@ watch([finishedCleanly, hovering], ([clean, hover], _, onCleanup) => {
             :aria-expanded="!collapsed"
             @click="emit('toggleCollapsed')"
           >
-            <template #icon><Icon :name="collapsed ? 'chevron-up' : 'chevron-down'" /></template>
+            <template #icon><component :is="collapsed ? ChevronUpIcon : ChevronDownIcon" /></template>
           </Button>
           <Popconfirm
             v-if="isUploading"
@@ -210,7 +214,7 @@ watch([finishedCleanly, hovering], ([clean, hover], _, onCleanup) => {
             @confirm="emit('dismiss')"
           >
             <Button variant="text" shape="square" size="small" :aria-label="labels.close">
-              <template #icon><Icon name="close" /></template>
+              <template #icon><CloseIcon /></template>
             </Button>
           </Popconfirm>
           <Button
@@ -221,7 +225,7 @@ watch([finishedCleanly, hovering], ([clean, hover], _, onCleanup) => {
             :aria-label="labels.close"
             @click="emit('dismiss')"
           >
-            <template #icon><Icon name="close" /></template>
+            <template #icon><CloseIcon /></template>
           </Button>
         </div>
       </header>
@@ -249,7 +253,7 @@ watch([finishedCleanly, hovering], ([clean, hover], _, onCleanup) => {
 
       <div v-if="!collapsed" class="panel-body">
         <p v-if="header.hint" class="panel-hint" :class="`is-${summary.stage}`">
-          <Icon :name="header.hint.icon" />
+          <component :is="header.hint.icon" />
           <span>{{ header.hint.text }}</span>
         </p>
 
@@ -306,7 +310,7 @@ watch([finishedCleanly, hovering], ([clean, hover], _, onCleanup) => {
             size="small"
             @click="emit('retryFailed')"
           >
-            <template #icon><Icon name="refresh" /></template>
+            <template #icon><RefreshIcon /></template>
             {{ labels.retryFailed(summary.retryable) }}
           </Button>
         </footer>

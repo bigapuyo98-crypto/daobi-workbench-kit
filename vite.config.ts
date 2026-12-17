@@ -16,7 +16,7 @@ export default defineConfig({
     },
     cssCodeSplit: false,
     rollupOptions: {
-      external: /^(?:vue|tdesign-vue-next|pdfjs-dist|marked|marked-katex-extension|katex|dompurify|highlight\.js|mermaid)(?:\/|$)/,
+      external: /^(?:vue|tdesign-vue-next|tdesign-icons-vue-next|pdfjs-dist|marked|marked-katex-extension|katex|dompurify|highlight\.js|mermaid)(?:\/|$)/,
       output: {
         assetFileNames: (assetInfo) => {
           if (assetInfo.names?.some((n) => n.endsWith('.css'))) return 'style.css'

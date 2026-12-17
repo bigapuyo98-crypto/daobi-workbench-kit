@@ -17,6 +17,15 @@ export async function startMediaTestBrowser(t, query = '', fixture = '/tests/med
   t.after(() => browser.close())
   const page = await browser.newPage({ viewport })
   page.setDefaultTimeout(timeout)
-  await page.goto(`http://127.0.0.1:${server.httpServer.address().port}${fixture}${query}`)
+  const origin = 'http://127.0.0.1:' + server.httpServer.address().port
+  const external = []
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url())
+    if (url.origin === origin || !/^https?:$/.test(url.protocol)) return route.continue()
+    external.push(url.origin + url.pathname)
+    return route.abort()
+  })
+  await page.goto(origin + fixture + query)
+  assert.deepEqual(external, [], '夹具加载必须自包含')
   return page
 }

@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { Icon } from 'tdesign-vue-next'
+import {
+  CheckCircleFilledIcon, ChevronRightIcon, CloseIcon, CodeIcon, ErrorCircleFilledIcon,
+  FileExcelIcon, FileIcon, FilePdfIcon, FilePowerpointIcon, FileWordIcon, ImageIcon,
+  InfoCircleFilledIcon, LoadingIcon, MinusCircleIcon, RefreshIcon, SoundIcon, TimeIcon, VideoIcon,
+} from 'tdesign-icons-vue-next'
 import ProgressRing from './ProgressRing.vue'
 import { formatUploadBytes, itemPhase, type UploadItem } from './uploadProgress'
 
@@ -36,7 +40,11 @@ const emit = defineEmits<{
 const phase = computed(() => itemPhase(props.item))
 const folder = computed(() => props.item.relativePath.split('/').slice(0, -1).join('/'))
 const ratio = computed(() => props.item.size > 0 ? props.item.loaded / props.item.size : 0)
-const actionIcons = { cancel: 'close', retry: 'refresh', open: 'chevron-right' }
+const actionIcons = { cancel: CloseIcon, retry: RefreshIcon, open: ChevronRightIcon }
+const fileIcons: Record<string, typeof FileIcon> = {
+  'file-pdf': FilePdfIcon, 'file-word': FileWordIcon, 'file-excel': FileExcelIcon,
+  'file-powerpoint': FilePowerpointIcon, code: CodeIcon, image: ImageIcon, sound: SoundIcon, video: VideoIcon,
+}
 const action = computed(() => {
   const { item } = props
   if (phase.value === 'waiting' || phase.value === 'uploading') return 'cancel'
@@ -82,7 +90,7 @@ const runAction = () => {
     @click="action === 'open' && emit('open', item)"
   >
     <span class="row-file-icon" aria-hidden="true">
-      <Icon :name="getFileIcon(item.name)" />
+      <component :is="fileIcons[getFileIcon(item.name)] ?? FileIcon" />
     </span>
     <span class="row-main">
       <span class="row-name" :title="item.relativePath || item.name">
@@ -94,12 +102,12 @@ const runAction = () => {
     <span class="row-end">
       <span class="row-status" :class="{ 'has-action': !!action }" aria-hidden="true">
         <ProgressRing v-if="phase === 'uploading'" :value="ratio" :size="20" :stroke="2.5" />
-        <Icon v-else-if="phase === 'waiting'" name="time" />
-        <Icon v-else-if="phase === 'saving' || phase === 'parsing'" name="loading" class="row-spin" />
-        <Icon v-else-if="phase === 'ready'" name="check-circle-filled" />
-        <Icon v-else-if="phase === 'failed'" name="error-circle-filled" />
-        <Icon v-else-if="phase === 'duplicate'" name="info-circle-filled" />
-        <Icon v-else name="minus-circle" />
+        <TimeIcon v-else-if="phase === 'waiting'" />
+        <LoadingIcon v-else-if="phase === 'saving' || phase === 'parsing'" class="row-spin" />
+        <CheckCircleFilledIcon v-else-if="phase === 'ready'" />
+        <ErrorCircleFilledIcon v-else-if="phase === 'failed'" />
+        <InfoCircleFilledIcon v-else-if="phase === 'duplicate'" />
+        <MinusCircleIcon v-else />
       </span>
       <button
         v-if="action"
@@ -109,7 +117,7 @@ const runAction = () => {
         :title="labels[action]"
         @click.stop="runAction"
       >
-        <Icon :name="actionIcons[action]" />
+        <component :is="actionIcons[action]" />
       </button>
     </span>
   </div>

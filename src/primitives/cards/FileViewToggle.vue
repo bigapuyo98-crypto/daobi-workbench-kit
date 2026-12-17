@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Icon as TIcon } from 'tdesign-vue-next'
+import { ViewListIcon, ViewModuleIcon } from 'tdesign-icons-vue-next'
 
 export type FileViewMode = 'list' | 'grid'
 
@@ -19,11 +19,11 @@ const viewMode = defineModel<FileViewMode>({ required: true })
   <div class="file-view-toggle" role="group" :aria-label="groupLabel">
     <button type="button" :title="listLabel" :aria-label="listLabel"
       :aria-pressed="viewMode === 'list'" @click="viewMode = 'list'">
-      <TIcon name="view-list" size="16px" aria-hidden="true" />
+      <ViewListIcon size="16px" aria-hidden="true" />
     </button>
     <button type="button" :title="gridLabel" :aria-label="gridLabel"
       :aria-pressed="viewMode === 'grid'" @click="viewMode = 'grid'">
-      <TIcon name="view-module" size="16px" aria-hidden="true" />
+      <ViewModuleIcon size="16px" aria-hidden="true" />
     </button>
   </div>
 </template>
