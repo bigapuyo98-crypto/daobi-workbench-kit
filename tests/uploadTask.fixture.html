@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN" data-wb-skin="edu" theme-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>上传任务交互验证</title>
+</head>
+<body>
+<div id="app" style="--wb-upload-warning: #ed7b2f"></div>
+<script type="module">
+import { createApp, h, reactive } from 'vue'
+import 'tdesign-vue-next/dist/tdesign.css'
+import '../src/theme/base.css'
+import '../src/theme/skins/edu.css'
+import '../src/theme/skins/sales.css'
+import '../src/theme/tdesign.css'
+import { summarizeItems } from '../src/primitives/upload/uploadProgress.ts'
+import UploadTaskPanelView from '../src/primitives/upload/UploadTaskPanelView.vue'
+import UploadTaskRowView from '../src/primitives/upload/UploadTaskRowView.vue'
+
+const labels = {
+  panelLabel: '上传任务', destination: '上传至两个目录',
+  titleUploading: (done, total) => `正在上传 ${done}/${total}`,
+  titleParsing: (done, total) => `正在解析 ${done}/${total}`,
+  titleDone: '全部完成', titleCancelled: '上传已取消',
+  titleDoneWithIssues: (ok, bad) => `${ok} 个完成，${bad} 个未成功`,
+  remaining: (unit, value) => `约 ${value} ${unit}`,
+  hintUploading: '请勿刷新页面', hintParsing: '后台解析，可离开页面',
+  legend: { ready: '可检索', active: '处理中', waiting: '等待中', failed: '失败', duplicate: '已存在' },
+  filterAll: '全部', filterIssues: '未成功', phaseWaiting: '等待上传', phaseSaving: '保存中',
+  phasePending: '排队解析', phaseParsing: '解析中', phaseFinalizing: '后台优化中', phaseReady: '已完成',
+  phaseUploadFailed: '上传失败', phaseParseFailed: '解析失败', phaseDuplicate: '已有相同文件',
+  phaseCancelled: '已取消', phaseDeleted: '已删除', cancel: '取消', retry: '重试', open: '查看',
+  collapse: '收起', expand: '展开', close: '关闭', cancelAll: '全部取消',
+  retryFailed: count => `重试 ${count} 个`, closeConfirm: count => `取消剩余 ${count} 个上传？`,
+  closeConfirmOk: '取消上传', closeConfirmKeep: '继续上传',
+}
+const batches = [{ id: 'a', label: '课件 / 讲义' }, { id: 'b', label: '练习' }]
+const state = reactive({
+  visible: true, collapsed: false,
+  items: [
+    { id: '1', batchId: 'a', name: '介绍.pdf', relativePath: '上册/介绍.pdf', transfer: 'uploading', loaded: 25 },
+    { id: '2', batchId: 'b', name: '试卷.pdf', transfer: 'failed', error: '空间不足' },
+    { id: '3', batchId: 'a', name: '阅读.pdf', transfer: 'uploaded', knowledgeId: 'k3', parseStatus: 'finalizing' },
+    { id: '4', batchId: 'b', name: '复习.pdf', transfer: 'duplicate', knowledgeId: 'k4' },
+    { id: '5', batchId: 'a', name: '附录.pdf', transfer: 'queued' },
+  ].map(row => ({ relativePath: '', size: 100, loaded: 0, ...row })),
+})
+const events = []
+const formatters = { getFileIcon: () => 'file-pdf', formatFileSize: bytes => bytes ? bytes + ' B' : '' }
+const rowOnly = location.search === '?row'
+const app = createApp({
+  render: () => rowOnly ? h(UploadTaskRowView, { item: state.items[0], labels, ...formatters }) : h(UploadTaskPanelView, {
+    ...state, summary: summarizeItems(state.items), batches, labels, ...formatters,
+    onCancel: id => events.push(['cancel', id]), onRetry: id => events.push(['retry', id]),
+    onOpen: item => events.push(['open', item.batchId, item.knowledgeId]),
+    onCancelAll: () => events.push('cancelAll'), onRetryFailed: () => events.push('retryFailed'),
+    onToggleCollapsed: () => { state.collapsed = !state.collapsed },
+    onDismiss: () => { events.push('dismiss'); state.visible = false },
+  }),
+})
+app.mount('#app')
+window.uploadFixture = { state, events, unmount: () => app.unmount() }
+</script>
+</body>
+</html>
