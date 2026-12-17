@@ -104,6 +104,31 @@ test('仅显式注入时对 401 重取一次来源，禁下载时不提示下载
   assert.equal(await page.evaluate(() => window.refreshes), 1)
 })
 
+test('同文档刷新保留等待期间的前置区滚动位置', options, async t => {
+  const page = await startMediaTestBrowser(t, '', '/tests/pdf.fixture.html')
+  await page.getByText('Page 1', { exact: true }).waitFor()
+  await page.evaluate(() => {
+    const root = document.querySelector('#app')
+    const meta = document.createElement('section')
+    meta.style.height = 'calc(100vh + 100px)'
+    root.prepend(meta)
+    Object.assign(fixture.props, {
+      knowledgeDrawer: true, scrollRoot: root, readingBlocks: [meta],
+      onUnauthorizedRetry: () => new Promise(resolve => { window.resume = resolve }),
+      loadSource() {
+        if (!window.resume) throw { status: 401 }
+        return fixture.sample()
+      },
+    })
+  })
+  await page.waitForFunction(() => window.resume && window.target.id === 'app')
+  await page.evaluate(() => { window.target.scrollTop = 180 })
+  await page.waitForFunction(() => window.target.scrollTop === 180)
+  await page.evaluate(() => window.resume())
+  await page.getByText('Page 1', { exact: true }).waitFor()
+  assert.equal(await page.evaluate(() => window.target.scrollTop), 180)
+})
+
 test('刷新成功后调用原加载函数取得新参数，关闭期间的刷新不重放', options, async t => {
   const page = await startMediaTestBrowser(t, '', '/tests/pdf.fixture.html')
   await page.getByText('Page 1', { exact: true }).waitFor()

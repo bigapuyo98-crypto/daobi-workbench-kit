@@ -285,7 +285,20 @@ async function openDocument(signal: AbortSignal) {
   refreshDrawerLayout()
   observePages()
 }
-async function load(refreshed = false) {
+async function openWithRefresh(signal: AbortSignal) {
+  try {
+    await openDocument(signal)
+  } catch (reason) {
+    const refresh = props.onUnauthorizedRetry
+    if (signal.aborted || responseStatus(reason) !== 401 || !refresh) throw reason
+    // 同一文档只替换失败的加载任务，保留用户等待期间的阅读位置。
+    void loadingTask?.destroy().catch(() => {})
+    loadingTask = undefined
+    try { await refresh() } catch { throw reason }
+    if (!signal.aborted) await openDocument(signal)
+  }
+}
+async function load() {
   dispose()
   if (!props.active) return
   sourceController = new AbortController()
@@ -295,16 +308,8 @@ async function load(refreshed = false) {
   if (isFlow.value && props.scrollRoot) props.scrollRoot.scrollTop = 0
   armTimer(signal)
   try {
-    await openDocument(signal)
+    await openWithRefresh(signal)
   } catch (reason) {
-    if (signal.aborted) return
-    if (!refreshed && responseStatus(reason) === 401 && props.onUnauthorizedRetry) {
-      try {
-        await props.onUnauthorizedRetry()
-        if (!signal.aborted) await load(true)
-        return
-      } catch { /* 刷新失败时保留原请求的 401 提示。 */ }
-    }
     if (signal.aborted) return
     dispose()
     error.value = loadError(reason)
