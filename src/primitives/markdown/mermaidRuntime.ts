@@ -108,6 +108,8 @@ function resolveMermaidThemeVariables() {
 
 export const MERMAID_CONFIG = {
   startOnLoad: false,
+  // 使用 SVG 原生文字，严格清洗移除 foreignObject 后仍可读。
+  htmlLabels: false,
 
   layout: 'dagre' as const,
   look: 'classic' as const,
@@ -116,7 +118,6 @@ export const MERMAID_CONFIG = {
   fontFamily: 'PingFang SC, Microsoft YaHei, sans-serif',
   flowchart: {
     useMaxWidth: true,
-    htmlLabels: true,
     curve: 'basis',
     padding: 16,
   },
@@ -207,29 +208,17 @@ export const renderMermaidInContainer = async (
 ) => {
   if (!rootElement) return
 
-  const mermaid = await ensureMermaidInitialized()
-
   const mermaidElements = rootElement.querySelectorAll<HTMLElement>(
     'pre[data-mermaid="false"], .chat-mermaid-block__canvas[data-mermaid="false"]',
   )
   for (const el of mermaidElements) {
-    try {
-      if (el.querySelector('svg')) {
-        el.setAttribute('data-mermaid', 'true')
-        continue
-      }
-      const code = mermaidSourceFromElement(el)
-      if (!code) continue
-      await mermaid.parse(code)
-      const renderId = `mermaid-render-${++mermaidCount}`
-      const { svg } = await mermaid.render(renderId, code)
+    if (!el.querySelector('svg')) {
+      const svg = await renderMermaidToSvg(mermaidSourceFromElement(el), 'mermaid-render')
+      if (!svg) continue
       el.classList.add('mermaid')
       el.innerHTML = svg
-      el.setAttribute('data-mermaid', 'true')
-    } catch (e) {
-      console.error('Mermaid rendering error:', e)
-      continue
     }
+    el.setAttribute('data-mermaid', 'true')
   }
 }
 

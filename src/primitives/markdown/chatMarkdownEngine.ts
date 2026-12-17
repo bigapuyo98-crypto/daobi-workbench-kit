@@ -65,11 +65,9 @@ export function replaceIncompleteImageWithPlaceholder(content: string): string {
   if (lastImgStart < 0) return content
 
   const tail = content.slice(lastImgStart)
-  const hasImageOpen = tail.startsWith('![')
   const hasBracketClose = tail.includes(']')
   const hasParenOpen = tail.includes('(')
   const hasParenClose = tail.includes(')')
-  if (!hasImageOpen) return content
 
   if (!hasBracketClose || (hasParenOpen && !hasParenClose)) {
     return content.slice(0, lastImgStart) + STREAMING_IMAGE_PLACEHOLDER
@@ -117,12 +115,11 @@ function legacyImageBlockToMarkdown(attributes: string, body: string): string {
   if (original) return original
 
   const urlMatch = attributes.match(/\burl\s*=\s*(["'])(.*?)\1/i)
-  const url = urlMatch?.[2]?.trim() || ''
-  const caption = legacyImageField(body, LEGACY_IMAGE_CAPTION_RE)
-  const ocr = legacyImageField(body, LEGACY_IMAGE_OCR_RE)
-  if (!url) return caption || ocr
+  const url = urlMatch && urlMatch[2].trim()
+  const label = legacyImageField(body, LEGACY_IMAGE_CAPTION_RE) || legacyImageField(body, LEGACY_IMAGE_OCR_RE)
+  if (!url) return label
 
-  const alt = escapeMarkdownImageAlt(caption || ocr || 'image')
+  const alt = escapeMarkdownImageAlt(label || 'image')
   return `![${alt}](${url})`
 }
 
@@ -162,7 +159,6 @@ export function normalizeLegacyImageContextMarkup(content: string, streaming = f
 }
 
 export function stripTrailingStreamingHorizontalRule(content: string): string {
-  if (!content) return content
   return content.replace(
     /(^|\n)[ \t]{0,3}(?:(?:-[ \t]*){3,}|(?:\*[ \t]*){3,}|(?:_[ \t]*){3,})$/,
     '$1',
@@ -178,30 +174,23 @@ function isOdd(text: string, marker: RegExp): boolean {
   return matches ? matches.length % 2 === 1 : false
 }
 
+function maskStreamingCode(text: string, fenced: boolean): string {
+  const marker = fenced ? '```' : '`'
+  const masked = maskMatches(text, fenced ? /```[\s\S]*?```/g : /`[^`\n]*`/g)
+  if (!isOdd(masked, fenced ? /```/g : /`/g)) return masked
+  const open = masked.lastIndexOf(marker)
+  return masked.slice(0, open) + masked.slice(open).replace(/[^\n]/g, '\u0000')
+}
+
 export function closeDanglingStreamingEmphasis(text: string): string {
   if (!text || !/[*~`]/.test(text)) return text
 
-  let masked = maskMatches(text, /```[\s\S]*?```/g)
-  if (isOdd(masked, /```/g)) {
-    const open = masked.lastIndexOf('```')
-    masked = masked.slice(0, open) + masked.slice(open).replace(/[^\n]/g, '\u0000')
-  }
-  masked = maskMatches(masked, /`[^`\n]*`/g)
-  let appendInlineCode = false
-  if (isOdd(masked, /`/g)) {
-    appendInlineCode = true
-    const open = masked.lastIndexOf('`')
-    masked = masked.slice(0, open) + masked.slice(open).replace(/[^\n]/g, '\u0000')
-  }
-
-  let working = text
-  if (!appendInlineCode) {
-    const trailing = masked.match(/[*~]+[ \t]*$/)
-    if (trailing) {
-      working = text.slice(0, text.length - trailing[0].length)
-      masked = masked.slice(0, masked.length - trailing[0].length)
-    }
-  }
+  let masked = maskStreamingCode(text, true)
+  const appendInlineCode = isOdd(masked, /`/g)
+  masked = maskStreamingCode(masked, false)
+  const trailing = !appendInlineCode && masked.match(/[*~]+[ \t]*$/)
+  const working = trailing ? text.slice(0, -trailing[0].length) : text
+  if (trailing) masked = masked.slice(0, working.length)
 
   masked = masked.replace(/^(\s*)([*+-])(\s)/gm, (_m, p1, _p2, p3) => `${p1}\u0000${p3}`)
 
@@ -210,18 +199,13 @@ export function closeDanglingStreamingEmphasis(text: string): string {
   const needBold = isOdd(masked, /\*\*/g)
   const needItalic = isOdd(withoutBold, /\*/g)
 
-  let closers = ''
-  if (appendInlineCode) closers += '`'
-  if (needItalic) closers += '*'
-  if (needBold) closers += '**'
-  if (needStrike) closers += '~~'
+  return appendStreamingClosers(working, appendInlineCode, needItalic, needBold, needStrike)
+}
 
-  if (!closers) return working
-
-  const trailingWs = working.match(/\s+$/)
-  if (!trailingWs) return working + closers
-  const cut = working.length - trailingWs[0].length
-  return working.slice(0, cut) + closers + working.slice(cut)
+function appendStreamingClosers(text: string, code: boolean, italic: boolean, bold: boolean, strike: boolean): string {
+  const closers = (code ? '`' : '') + (italic ? '*' : '') + (bold ? '**' : '') + (strike ? '~~' : '')
+  const body = text.trimEnd()
+  return body + closers + text.slice(body.length)
 }
 
 const FLANKING_BOLD = /(?<!\*)\*\*(?=\S)([^*\n]*?\p{P})\*\*(?=[\p{L}\p{N}])/gu
@@ -250,7 +234,6 @@ export function repairFlankingEmphasis(text: string): string {
 }
 
 export function stripTrailingStreamingListMarker(text: string): string {
-  if (!text) return text
   return text.replace(/(^|\n)[ \t]*(?:[-*+]|[-=]{2,}|\d{1,9}[.)]?)[ \t]*$/, '$1')
 }
 
@@ -285,18 +268,14 @@ export function applyStreamingTailFade(html: string, tailLength = 24): string {
 export function createChatMarkdownRenderer(options: ChatMarkdownRendererOptions = {}): Renderer {
   const renderer = new marked.Renderer()
 
-  if (options.imageRenderer) {
+  const { imageRenderer } = options
+  if (imageRenderer) {
     renderer.image = ({ href, title, text }: Tokens.Image) => {
-      const imageHref = href || ''
-      if (!imageHref.trim()) return ''
-      if (options.isValidImageUrl && !options.isValidImageUrl(imageHref)) {
-        return options.invalidImageHtml?.(imageHref) ?? ''
+      if (!href.trim()) return ''
+      if (options.isValidImageUrl && !options.isValidImageUrl(href)) {
+        return options.invalidImageHtml?.(href) ?? ''
       }
-      return options.imageRenderer?.({
-        href: imageHref,
-        title: title || null,
-        text: text || '',
-      }) ?? ''
+      return imageRenderer({ href, title: title || null, text })
     }
   }
 
@@ -331,7 +310,7 @@ export function markStandaloneStrongParagraphs(html: string): string {
 
 export function createChatMarkdownEngine<Reference>(host: ChatMarkdownHost<Reference>) {
   return function renderChatMarkdown(rawMarkdown: unknown, options: RenderChatMarkdownOptions<Reference>): string {
-    const rawText = typeof rawMarkdown === 'string' ? rawMarkdown : String(rawMarkdown || '')
+    const rawText = String(rawMarkdown || '')
     if (!rawText.trim()) return ''
 
     configureMarkedForChatMarkdown()

@@ -43,8 +43,7 @@ export function createPreviewMarkdownEngine({ escapeHTML, safeMarkdownToHTML, sa
       return `<img src="${safeHref}" alt="${escapeHTML(text || '')}"${safeTitle} class="markdown-image" ${PREVIEW_IMAGE_ATTRIBUTES}>`
     }
     renderer.code = ({ text, lang }) => {
-      const source = typeof text === 'string' ? text : ''
-      return `<pre><code class="hljs">${highlightPreviewCode(source, lang)}</code></pre>`
+      return `<pre><code class="hljs">${highlightPreviewCode(text, lang)}</code></pre>`
     }
     return renderer
   }

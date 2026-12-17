@@ -148,22 +148,16 @@ export function pickNextToStart<T extends UploadItem>(
   concurrency: number,
   conflictKey?: (item: T) => string,
 ): T[] {
-  let running = 0
-  const busyKeys = new Set<string>()
-  for (const item of items) {
-    if (item.transfer !== 'uploading') continue
-    running++
-    if (conflictKey) busyKeys.add(conflictKey(item))
-  }
+  const active = items.filter(item => item.transfer === 'uploading')
+  const busyKeys = new Set(conflictKey && active.map(item => conflictKey(item)))
   const picked: T[] = []
   for (const item of items) {
-    if (running >= concurrency) break
+    if (active.length + picked.length >= concurrency) break
     if (item.transfer !== 'queued') continue
     const key = conflictKey?.(item)
     if (key !== undefined && busyKeys.has(key)) continue
     if (key !== undefined) busyKeys.add(key)
     picked.push(item)
-    running++
   }
   return picked
 }

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   createChatMarkdownEngine, createChatMarkdownRenderer, createPreviewMarkdownEngine,
+  applyStreamingTailFade, closeDanglingStreamingEmphasis, normalizeLegacyImageContextMarkup,
+  replaceIncompleteImageWithPlaceholder, createMermaidCodeRendererFactory, appendMermaidSvgCache, renderMermaidInContainer,
   isSafePreviewImageHref, markdownDomPurifyConfig, MERMAID_CONFIG,
 } from '../src/markdown.ts'
 
@@ -38,4 +40,59 @@ test('预览保留公式、高亮和合法图片，拒绝危险图片地址', ()
 test('图表手动渲染，保留严格模式、布局与主题', () => {
   const { layout, look, theme, securityLevel, startOnLoad } = MERMAID_CONFIG
   assert.deepEqual([layout, look, theme, securityLevel, startOnLoad], ['dagre', 'classic', 'base', 'strict', false])
+})
+
+test('流式尾部保留列表、代码和未闭合强调的边界', () => {
+  for (const [input, output] of [
+    ['**标题 ', '**标题** '], ['*斜体', '*斜体*'], ['~~删除', '~~删除~~'], ['* 项目', '* 项目'],
+    ['尾部**', '尾部'], ['`x*y', '`x*y`'], ['```js\n*x', '```js\n*x'], ['`*`', '`*`'],
+  ]) assert.equal(closeDanglingStreamingEmphasis(input), output)
+  const html = renderChatMarkdown('**开头\n---', {
+    renderer: createChatMarkdownRenderer(), escapeMarkdown: same, sanitizeHtml: same, streaming: true,
+    prepareMarkdown: same, injectCachedMermaidSvg: same, collapseStandaloneCitations: false,
+  })
+  assert.match(html, /stream-fade-tail.*开头/)
+  assert.doesNotMatch(html, /<hr/)
+  assert.equal(applyStreamingTailFade('<br>'), '<br>')
+  assert.equal(applyStreamingTailFade('<p>甲乙</p>', 1), '<p>甲<span class="stream-fade-tail">乙</span></p>')
+})
+
+test('流式图片保留文字、代码例子和未闭合占位', () => {
+  const render = normalizeLegacyImageContextMarkup
+  assert.equal(render('<images><image url="local://a"><image_caption>原[图]</image_caption></image></images>'), '![原\\[图\\]](local://a)')
+  assert.equal(render('<image><image_ocr> 识别 </image_ocr></image>'), '识别')
+  assert.equal(render('<image><image_original>![图](url)</image_original></image>'), '![图](url)')
+  assert.match(render('<image url="local://a">', true), /streaming-image-loading/)
+  assert.match(render('<ima', true), /streaming-image-loading/)
+  for (const value of ['![', '![文本](未完']) assert.match(replaceIncompleteImageWithPlaceholder(value), /streaming-image-loading/)
+  assert.equal(replaceIncompleteImageWithPlaceholder('![文本](完整)'), '![文本](完整)')
+  const renderer = createChatMarkdownRenderer({ imageRenderer: ({ href }) => '图' + href,
+    isValidImageUrl: url => url.startsWith('local:'), invalidImageHtml: () => '拒绝' })
+  const html = renderChatMarkdown('![甲](local://a) ![乙](other) ![丙]()', { renderer, escapeMarkdown: same, sanitizeHtml: same })
+  assert.equal(html.trim(), '<p>图local://a 拒绝 </p>')
+})
+
+test('代码高亮、图表占位、缓存和空图表各走对应路径', async () => {
+  const code = createMermaidCodeRendererFactory({buildCodeBlockHtml: (lang, body) => lang + body,
+    buildMermaidBlockHtml: (body, attrs) => attrs + body })('样本')
+  assert.match(code({lang:'js', text:'let a = 1'}), /hljs-keyword/)
+  const renderer = createChatMarkdownRenderer({ codeRenderer: code })
+  assert.match(renderChatMarkdown('~~~js\nlet a = 1\n~~~', { renderer, escapeMarkdown: same, sanitizeHtml: same }), /hljs-keyword/)
+  assert.match(code({lang:'mermaid', text:'A-->B'}), /data-mermaid="false"/)
+  assert.match(code({text:'甲'}), /甲/)
+  assert.match(code({lang:'unknown', text:'<b>'}), /&lt;b&gt;/)
+  assert.deepEqual(await appendMermaidSvgCache(['旧', ' '], ['已有图'], 'file'), ['已有图', ''])
+  await renderMermaidInContainer(null)
+  const changes = []
+  const rendered = { querySelector: () => ({}), setAttribute: (...pair) => changes.push(pair) }
+  const empty = { querySelector: () => null, textContent: ' ' }
+  await renderMermaidInContainer({ querySelectorAll: () => [rendered, empty] })
+  assert.deepEqual(changes, [['data-mermaid', 'true']])
+  const render = createPreviewMarkdownEngine({escapeHTML: same, safeMarkdownToHTML: same, sanitizeDocumentPreviewHTML: same})
+  assert.match(render('~~~\n' + 'a'.repeat(33000) + '\n~~~'), /a{33000}/)
+  assert.match(render('~~~\n123\n~~~'), /123/)
+})
+
+test('严格清洗后的图表须使用 SVG 文本标签', () => {
+  assert.equal(MERMAID_CONFIG.htmlLabels, false)
 })
