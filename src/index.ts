@@ -1,4 +1,5 @@
 export const WORKBENCH_KIT_NAME = '@daobi/workbench-kit'
+export { decodePreviewText, prettyPrintJson } from './primitives/media/textPreview'
 
 export type WorkbenchSkin = 'edu' | 'sales'
 export type WorkbenchThemeMode = 'light' | 'dark'

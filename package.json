@@ -1,6 +1,6 @@
 {
   "name": "@daobi/workbench-kit",
-  "version": "0.9.0-rc.3",
+  "version": "0.9.0-rc.4",
   "description": "Shared UI skins and zero-business-dependency primitives for WeKnora-EDU and SalesDeck",
   "type": "module",
   "private": false,
@@ -43,30 +43,30 @@
     "test": "node --test --test-concurrency=1 tests/*.test.mjs"
   },
   "peerDependencies": {
-    "tdesign-vue-next": "^1.19.2",
-    "vue": "^3.5.42",
-    "pdfjs-dist": "^6.4.299",
-    "marked": "^17.0.5",
-    "marked-katex-extension": "^5.1.13",
-    "katex": ">=0.18.10 <0.19",
     "dompurify": "^3.4.17",
     "highlight.js": "^11.11.1",
-    "mermaid": "^12.3.0"
+    "katex": "0.18.10",
+    "marked": "^17.0.5",
+    "marked-katex-extension": "^5.1.13",
+    "mermaid": "^12.3.0",
+    "pdfjs-dist": "^6.4.299",
+    "tdesign-vue-next": "^1.19.2",
+    "vue": "^3.5.42"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "6.0.6",
+    "dompurify": "3.5.1",
+    "highlight.js": "11.13.0",
+    "katex": "0.18.10",
+    "marked": "17.0.5",
+    "marked-katex-extension": "5.1.13",
+    "mermaid": "12.4.1",
+    "pdfjs-dist": "6.5.438",
     "tdesign-vue-next": "1.19.2",
     "typescript": "6.0.3",
     "vite": "7.3.7",
     "vue": "3.5.44",
-    "vue-tsc": "3.2.8",
-    "pdfjs-dist": "6.4.299",
-    "marked": "17.0.5",
-    "marked-katex-extension": "5.1.13",
-    "katex": "0.18.10",
-    "dompurify": "3.4.17",
-    "highlight.js": "11.11.1",
-    "mermaid": "12.3.0"
+    "vue-tsc": "3.2.8"
   },
   "peerDependenciesMeta": {
     "pdfjs-dist": {
