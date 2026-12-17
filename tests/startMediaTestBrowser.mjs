@@ -26,6 +26,11 @@ export async function startMediaTestBrowser(t, query = '', fixture = '/tests/med
     server: { host: '127.0.0.1', port: 0, hmr: false },
   })
   await server.listen()
+  // 卡片夹具从公共入口加载整套组件，先完成静态依赖转换，再计浏览器导航时间。
+  if (fixture === '/tests/cards.fixture.html') {
+    await server.transformRequest('/src/index.ts')
+    await server.waitForRequestsIdle()
+  }
   browser = await chromium.launch({ executablePath, headless: true })
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
   page.setDefaultTimeout(5000)
