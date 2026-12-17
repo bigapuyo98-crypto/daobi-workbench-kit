@@ -152,7 +152,18 @@ export function createAuthRefreshQueue(host: AuthRefreshQueueOptions) {
     return token
   }
 
+  // 同一登录内轮换凭据后，迟到的 401 可直接重发。另一登录必须终止。
+  function captureRequestIdentity() {
+    const owner = identity()
+    const sentToken = owner.token
+    return function hasRotatedToken() {
+      checkIdentity(owner, identity())
+      return owner.token !== sentToken
+    }
+  }
+
   return {
+    captureRequestIdentity,
     refreshAccessTokenShared,
     runStreamWithAuthRetry: <T>(options: StreamRetryOptions<T>) => retryStream(identity, options),
     invalidateIdentity,

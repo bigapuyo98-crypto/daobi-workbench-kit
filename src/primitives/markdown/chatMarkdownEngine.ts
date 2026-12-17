@@ -51,6 +51,31 @@ export function configureMarkedForChatMarkdown(): void {
   markedConfigured = true
 }
 
+function markdownCodeAt(markdown: string, index: number) {
+  const { block, inline } = marked.Lexer.rules
+  const tail = markdown.slice(index)
+  if (index === 0 || markdown[index - 1] === '\n') {
+    const code = block.gfm.fences.exec(tail) || block.gfm.code.exec(tail)
+    if (code) return code[0]
+  }
+  return inline.gfm.code.exec(tail)?.[0]
+}
+
+// 使用与解析器一致的围栏和行内代码规则，宿主只清理正文。最终 HTML 仍整段消毒。
+export function cleanMarkdownProse(markdown: string, clean: (text: string) => string): string {
+  const starts = /^ {0,3}(?:`{3,}|~{3,})|^ {4}|^\t|`+/gm
+  let result = ''
+  let offset = 0
+  for (let match = starts.exec(markdown); match; match = starts.exec(markdown)) {
+    const code = markdownCodeAt(markdown, match.index)
+    if (!code) continue
+    if (offset < match.index) result += clean(markdown.slice(offset, match.index))
+    result += code
+    offset = starts.lastIndex = match.index + code.length
+  }
+  return offset < markdown.length ? result + clean(markdown.slice(offset)) : result
+}
+
 export function preprocessMathDelimiters(rawText: string): string {
   if (!rawText || typeof rawText !== 'string') return ''
   return rawText
@@ -342,7 +367,7 @@ export function createChatMarkdownEngine<Reference>(host: ChatMarkdownHost<Refer
 
     const { content: markdownWithPlaceholders, htmlSnippets } =
       host.extractCitationHtmlPlaceholders(flankingSafeMarkdown, options.knowledgeReferences)
-    const escapedMarkdown = options.escapeMarkdown(markdownWithPlaceholders)
+    const escapedMarkdown = cleanMarkdownProse(markdownWithPlaceholders, options.escapeMarkdown)
     const html = marked.parse(escapedMarkdown, {
       renderer: options.renderer,
       breaks: true,

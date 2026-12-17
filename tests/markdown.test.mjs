@@ -26,6 +26,20 @@ test('渲染前使用宿主清理后的正文，渲染后再交给宿主消毒',
   assert.doesNotMatch(html, /原始文本/)
 })
 
+test('正文执行宿主清理，行内代码和围栏示例保持原文且不可执行', () => {
+  const clean = text => text.replaceAll('()', '').replace(/<iframe>.*?<\/iframe>/g, '')
+  const markdown = '正文() <iframe>隐藏</iframe> `run()` \n\n~~~html\n<iframe>示例()</iframe>\n~~~'
+  const html = renderChatMarkdown(markdown, { renderer: createChatMarkdownRenderer(), escapeMarkdown: clean, sanitizeHtml: same })
+  assert.doesNotMatch(html, /正文\(\)|隐藏|<iframe>/)
+  assert.ok(html.includes('<code>run()</code>'))
+  assert.ok(html.includes('&lt;iframe&gt;示例()&lt;/iframe&gt;'))
+  const preview = createPreviewMarkdownEngine({ escapeHTML: same, safeMarkdownToHTML: clean, sanitizeDocumentPreviewHTML: same })
+  assert.ok(preview(markdown).includes('示例()'))
+  for (const text of ['``a`run()``', '~~~js\nrun()', '````js\n```\nrun()\n````']) {
+    assert.ok(renderChatMarkdown(text, {renderer: createChatMarkdownRenderer(), escapeMarkdown: clean, sanitizeHtml: same}).includes('run()'))
+  }
+})
+
 test('预览保留公式、高亮和合法图片，拒绝危险图片地址', () => {
   const render = createPreviewMarkdownEngine({ escapeHTML: same, safeMarkdownToHTML: same, sanitizeDocumentPreviewHTML: same })
   const html = render('$x$\n\n![说明](https://example.org/a.png)\n\n~~~js\nconst n = 1\n~~~')
@@ -91,6 +105,17 @@ test('代码高亮、图表占位、缓存和空图表各走对应路径', async
   const render = createPreviewMarkdownEngine({escapeHTML: same, safeMarkdownToHTML: same, sanitizeDocumentPreviewHTML: same})
   assert.match(render('~~~\n' + 'a'.repeat(33000) + '\n~~~'), /a{33000}/)
   assert.match(render('~~~\n123\n~~~'), /123/)
+})
+
+test('Mermaid 初始化实际注入宿主深色主题', async t => {
+  const { ensureMermaidInitialized } = await import('../src/markdown.ts')
+  await import('mermaid')
+  globalThis.document = { documentElement: { getAttribute: name => name === 'theme-mode' ? 'dark' : null } }
+  t.after(() => { delete globalThis.document })
+  const mermaid = await ensureMermaidInitialized()
+  const theme = mermaid.mermaidAPI.getConfig().themeVariables
+  assert.equal(theme.primaryColor, '#475569')
+  assert.equal(theme.mainBkg, '#1e293b')
 })
 
 test('严格清洗后的图表须使用 SVG 文本标签', () => {

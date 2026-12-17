@@ -33,6 +33,21 @@ function session(refresh) {
   return { ...queue, tokens, effects, runs, stream }
 }
 
+test('HTTP 发出时绑定身份，区分同代轮换、重新登录和显式退出', async () => {
+  const auth = session(async () => success)
+  const check = auth.captureRequestIdentity()
+  assert.equal(check(), false)
+  await auth.refreshAccessTokenShared()
+  assert.equal(check(), true)
+  const rotated = auth.captureRequestIdentity()
+  assert.equal(rotated(), false)
+  auth.invalidateIdentity()
+  assert.throws(rotated, { name: 'AbortError' })
+  const next = auth.captureRequestIdentity()
+  auth.tokens.refreshToken = 'other'
+  assert.throws(next, { name: 'AbortError' })
+})
+
 test('HTTP 和流式请求只刷新一次，旧凭据轮换后重放一次', async () => {
   const pending = Promise.withResolvers()
   const requests = []

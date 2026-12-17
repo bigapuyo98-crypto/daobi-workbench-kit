@@ -3,7 +3,7 @@ import { Marked, Renderer } from 'marked'
 import markedKatex from 'marked-katex-extension'
 
 import { domPurifyAllowedUriRegexp } from './markdownSanitizer.ts'
-import { preprocessMathDelimiters } from './chatMarkdownEngine.ts'
+import { cleanMarkdownProse, preprocessMathDelimiters } from './chatMarkdownEngine.ts'
 
 const PREVIEW_IMAGE_ATTRIBUTES = 'loading="lazy" decoding="async" fetchpriority="low"'
 const HIGHLIGHT_AUTO_MAX_CHARS = 32_768
@@ -60,6 +60,6 @@ export function createPreviewMarkdownEngine({ escapeHTML, safeMarkdownToHTML, sa
     sanitize: (html: string) => string = sanitizeDocumentPreviewHTML,
   ): string {
     const mathSafe = preprocessMathDelimiters(markdown)
-    return sanitize(previewMarked.parse(safeMarkdownToHTML(mathSafe)) as string)
+    return sanitize(previewMarked.parse(cleanMarkdownProse(mathSafe, safeMarkdownToHTML)) as string)
   }
 }
